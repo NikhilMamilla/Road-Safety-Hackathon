@@ -293,6 +293,6 @@
    }
   ],
   "minutes_to_target": null,
-  "statement": "This recording is 2 min long, so independent sub-recordings can be compared only up to 1 min each. The target agreement (80% of the top-10) was NOT reached within that length; a longer recording would be needed and how much longer cannot be measured here. Sites are single 41-66 min recordings of unknown time of day: no day-to-day or peak/off-peak variation is captured."
+  "statement": "This recording is 2 min long, so independent sub-recordings can be compared only up to 1 min each. The target agreement (80% of the top-10) was NOT reached within that length; a longer recording would be needed and how much longer cannot be measured here. Each site is one recording of unknown time of day: no day-to-day or peak/off-peak variation is captured."
  }
 }

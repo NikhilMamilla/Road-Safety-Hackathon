@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0.0",
- "generated_at": "2026-12-11T08:44:00Z",
- "git_commit": "0359e2c70e80f12acd2a1b344aa9b2b339cf9af9",
+ "generated_at": "2026-12-11T08:44:45Z",
+ "git_commit": "4766cfbf0196d6cb4868b98c685b7071f9efc6f3",
  "config_hash": "43b8b22599163114",
  "package_version": "0.3.0",
  "sites": [
