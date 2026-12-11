@@ -1,0 +1,35 @@
+# nearmiss default configuration. Every key is optional; missing keys use these values.
+
+resample:
+  dt: 0.1             # common grid step in seconds; tidy `t` is a multiple of this
+  min_track_s: 1.0    # tracks spanning less than this (raw first->last sample) are dropped
+
+# Heading is read from the `Angle [rad]` column when present (NDA files). When absent (DEL files)
+# it is derived from motion: central difference of position over +-half_window raw samples; where
+# the vehicle moved less than min_disp_m the last valid heading is held.
+heading:
+  half_window: 3
+  min_disp_m: 0.3
+
+# (w, l) in metres, used only where the file has no usable Track Width / Track Length.
+# Values are the per-class constants found in the NDA_1.csv size columns. They are CLASS DEFAULTS
+# applied by the dataset authors, not measured per vehicle (see docs/DATA.md).
+footprint_fallback:
+  two_wheeler:   {w: 1.0,    l: 2.5}
+  three_wheeler: {w: 1.0,    l: 2.5}
+  car:           {w: 2.0,    l: 5.0}
+  medium:        {w: 2.6667, l: 5.8333}
+  heavy:         {w: 3.3333, l: 12.5}
+  bus:           {w: 4.0,    l: 12.5}
+  bicycle:       {w: 1.0,    l: 2.5}
+  pedestrian:    {w: 0.8333, l: 0.8333}
+
+quality:
+  max_speed_ms: 40.0          # implied speed above this between consecutive samples = teleport
+  edge_margin_m: 10.0         # track end/start within this of the observed x/y extent is a normal entry/exit
+  time_margin_s: 1.0          # starts/ends this close to the recording start/end are normal
+  id_switch_max_gap_s: 1.0    # an abrupt end followed by an abrupt start within this ...
+  id_switch_max_dist_m: 5.0   # ... and this distance is a suspected ID switch
+  max_gap_s: 0.5              # raw sample gap larger than this is reported as a data gap
+  duplicate_dist_m: 0.3       # two tracks closer than this (centre to centre) at the same time ...
+  duplicate_min_frames: 10    # ... for at least this many 0.1 s frames are suspected duplicates
