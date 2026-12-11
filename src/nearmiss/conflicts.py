@@ -442,24 +442,24 @@ def detect_conflicts(
     validate_tracks(tracks, dt)
     cc = cfg.conflicts
     t0, t1 = float(tracks["t"].min()), float(tracks["t"].max())
+    # kinematics always on whole tracks: a held heading or a stationary state depends on earlier motion
+    kin = add_kinematics(tracks, cfg.kinematics, dt)
     if cc.detect_chunk_s and t1 - t0 > cc.detect_chunk_s:
-        return _detect_chunked(tracks, cfg, site, suspect_ids, t0, t1)
-    return _detect_once(tracks, cfg, site, suspect_ids)
+        return _detect_chunked(kin, cfg, site, suspect_ids, t0, t1)
+    return _detect_once(kin, cfg, site, suspect_ids)
 
 
-def _detect_chunked(tracks, cfg: Config, site: str, suspect_ids: list, t0: float, t1: float) -> pd.DataFrame:
-    """Time windows of detect_chunk_s with detect_overlap_s of context on both sides; an event belongs to the
-    window whose core holds its t_start. Bounds memory on dense sites. Same events as one pass as long as
-    no encounter lasts longer than the overlap (checked by a test); data-driven severity is re-computed
-    over the whole site."""
+def _detect_chunked(kin, cfg: Config, site: str, suspect_ids: list, t0: float, t1: float) -> pd.DataFrame:
+    """Pairs, metrics and events in time windows of detect_chunk_s with detect_overlap_s of context on both
+    sides (kinematics come from whole tracks). An event belongs to the window whose core holds its t_start.
+    Bounds memory on dense sites. Same events as one pass unless an encounter outlasts the overlap (then
+    its t_end is cut); data-driven severity is re-computed over the whole site."""
     cc, dt = cfg.conflicts, cfg.resample.dt
-    t = tracks["t"].to_numpy()
+    t = kin["t"].to_numpy()
     parts, summaries = [], []
     for c0 in np.arange(t0, t1 + dt / 2, cc.detect_chunk_s):
         c1 = c0 + cc.detect_chunk_s
-        sub = tracks[(t >= c0 - cc.detect_overlap_s) & (t < c1 + cc.detect_overlap_s)]
-        n = sub.groupby("track_id")["t"].transform("size")
-        sub = sub[n >= 5].reset_index(drop=True)  # fragments cut at the window edge, far from the core
+        sub = kin[(t >= c0 - cc.detect_overlap_s) & (t < c1 + cc.detect_overlap_s)].reset_index(drop=True)
         if sub.empty:
             continue
         ev = _detect_once(sub, cfg, site, suspect_ids)
@@ -498,9 +498,8 @@ def _detect_chunked(tracks, cfg: Config, site: str, suspect_ids: list, t0: float
     return events
 
 
-def _detect_once(tracks: pd.DataFrame, cfg: Config, site: str, suspect_ids: list) -> pd.DataFrame:
+def _detect_once(kin: pd.DataFrame, cfg: Config, site: str, suspect_ids: list) -> pd.DataFrame:
     dt = cfg.resample.dt
-    kin = add_kinematics(tracks, cfg.kinematics, dt)
     ps = generate_pairs(kin, cfg.pairs, suspect_ids, dt)
     pt = pair_metrics(kin, ps.ia, ps.ib, cfg)
     pet = pair_pet(kin, pt, cfg, dt) if len(pt) else pd.DataFrame({"pair": [], "pet_s": [], "pet_lo": [], "pet_hi": []})

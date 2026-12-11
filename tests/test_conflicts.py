@@ -234,3 +234,33 @@ def test_chunked_detection_equals_one_pass(cfg):
         one.drop(columns="quality_flags"), chunked.drop(columns="quality_flags"), check_dtype=False
     )
     assert list(one["quality_flags"]) == list(chunked["quality_flags"])
+
+
+def test_chunked_detection_keeps_heading_from_before_the_window(cfg):
+    """SYNTHETIC: a car drives 3 s then stands for 60 s; at t = 25 s a two-wheeler passes 0.4 m beside it.
+    The car's held heading comes from motion long before the 20 s window border: windows must not lose it."""
+    t = np.round(np.arange(0, 631) * 0.1, 9)
+    x = np.where(t < 3, 4.0 * t, 12.0)
+    car = pd.DataFrame(
+        {
+            "track_id": 1,
+            "vtype": "car",
+            "w": 2.0,
+            "l": 5.0,
+            "t": t,
+            "x": x,
+            "y": 0.0,
+            "speed_ms": np.where(t < 3, 4.0, 0.0),
+            "heading_rad": 0.0,
+        }
+    )
+    tw = cv(2, "two_wheeler", -40.0, 1.9, 6.0, 0.0, 18.0, 30.0, w=1.0, l=2.5)
+    tr = tidy(car, tw)
+    one = C.detect_conflicts(tr, cfg.with_overrides({"conflicts": {"detect_chunk_s": 0}}), site="S")
+    chunked = C.detect_conflicts(
+        tr, cfg.with_overrides({"conflicts": {"detect_chunk_s": 20.0, "detect_overlap_s": 3.0}}), site="S"
+    )
+    assert len(one) >= 1
+    pd.testing.assert_frame_equal(
+        one.drop(columns="quality_flags"), chunked.drop(columns="quality_flags"), check_dtype=False
+    )
