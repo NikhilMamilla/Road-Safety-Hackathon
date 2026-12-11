@@ -45,6 +45,29 @@ def main(argv=None) -> None:
         )
     out += ["", f"Site ranking: {sites['site_ranking']['statement']}", ""]
 
+    # Check, not a contract field: how much of each score rests on events whose class-default footprints overlap
+    # (TTC 0 -> serious). Dense queues inflate this; the ranking should survive without them.
+    out += [
+        "### Footprint-overlap check (serious+moderate two-wheeler events per 1,000 two-wheelers)",
+        "",
+        "| Site | all events | without footprints_overlap events | share removed | rank without |",
+        "|---|---|---|---|---|",
+    ]
+    rows = []
+    for s in sites["sites"]:
+        ev = [
+            e
+            for e in load(r / s["site"] / "conflicts.json")["conflicts"]
+            if e["involves_two_wheeler"] and e["severity"] in ("serious", "moderate")
+        ]
+        keep = sum("footprints_overlap" not in (e["quality_flags"] or []) for e in ev)
+        n2w = s["n_two_wheelers"] or 1
+        rows.append((s, 1000 * keep / n2w, 1 - keep / max(len(ev), 1)))
+    by_clean = {s["site"]: i + 1 for i, (s, _, _) in enumerate(sorted(rows, key=lambda t: -t[1]))}
+    for s, clean, share in sorted(rows, key=lambda t: t[0]["risk_rank"] or 99):
+        out.append(f"| {s['site']} | {f(s['risk_score'])} | {f(clean)} | {share:.0%} | {by_clean[s['site']]} |")
+    out.append("")
+
     out += ["### Sensitivity (headline = two-wheeler events; rank tests over cells with >= min events)", ""]
     for s in sorted(x["site"] for x in sites["sites"]):
         sens = load(r / s / "sensitivity.json")
