@@ -1,8 +1,8 @@
 {
  "schema_version": "1.0.0",
- "generated_at": "2026-12-11T08:44:45Z",
- "git_commit": "4766cfbf0196d6cb4868b98c685b7071f9efc6f3",
- "config_hash": "43b8b22599163114",
+ "generated_at": "2026-12-11T12:09:31Z",
+ "git_commit": "80cab4efe5bb48f46fc19ccf28a249d88a30f5af",
+ "config_hash": "6fe50850b247546f",
  "package_version": "0.3.0",
  "sites": [
   "NDA_1_sample"
@@ -21,7 +21,7 @@
   ]
  },
  "data_licence": "CC BY 4.0",
- "data_citation": "Ali, Y., Rao, K. R., Bhaskar, A., Chatterjee, N. Microscopic vehicle trajectories from heterogeneous, area-based traffic (Delhi/NCR and Noida UAV recordings). Zenodo, CC BY 4.0. Paper: arXiv:2512.11898. Exact record DOIs: docs/DATA.md.",
+ "data_citation": "Ali, Y., Rao, K. R., Bhaskar, A., Chatterjee, N. Microscopic Vehicle Trajectories from Heterogeneous and Area-Based Traffic. Zenodo (records 17745348, 17845856, 17948345, 19699751, 19699810), CC BY 4.0. Paper: arXiv:2512.11898. Derived outputs; exact DOIs: docs/DATA.md.",
  "sample_note": "SAMPLE: derived from the first 120 s of NDA_1 (Ali et al., Zenodo, CC BY 4.0, arXiv:2512.11898). Real data, a short excerpt: rates, rankings and intervals from 2 minutes are not meaningful.",
  "disclaimer": "Surrogate safety measures from video trajectories; not validated against crashes. Counts depend on class-default vehicle footprints: compare rankings, not absolute numbers."
 }

@@ -102,7 +102,7 @@ def write_json(path: Path, obj, nd: int = 4, compact: bool = False) -> int:
         indent=None if compact else 1,
         allow_nan=False,
     )
-    path.write_text(text + "\n", encoding="utf-8")
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")  # LF on every OS: byte-identical output
     return path.stat().st_size
 
 

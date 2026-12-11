@@ -280,7 +280,7 @@
    -0.5,
    -0.5
   ],
-  "spearman_brown_full_length": -2.0,
+  "spearman_brown_full_length": null,
   "top_k_overlap_mean": 0.2
  },
  "minutes_needed": {
