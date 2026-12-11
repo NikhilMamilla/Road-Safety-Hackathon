@@ -26,6 +26,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--data-root", type=Path, default=ROOT / "data" / "raw")
     ap.add_argument("--out", type=Path, default=ROOT / "docs" / "failure_cases")
     args = ap.parse_args(argv)
+    EMPTY = {
+        "possible_id_switch": "None by design: with the default `pairs.exclude_id_switch_tracks: true`, pairs with "
+        "a Part 1 suspected-ID-switch track are dropped before detection (counts per site in `quality.json`, "
+        "`id_switch_suspects`), so no event can carry this flag. Set it to false to inspect them.",
+    }
     args.out.mkdir(parents=True, exist_ok=True)
     for old in args.out.glob("*.png"):
         old.unlink()
@@ -53,6 +58,8 @@ def main(argv: list[str] | None = None) -> None:
     for kind, caption in FAILURE_KINDS.items():
         sub = df[df["kind"] == kind] if len(df) else df
         lines += [f"## {kind} ({len(sub)})", "", f"Why it is shown: {caption}", ""]
+        if not len(sub):
+            lines += [EMPTY.get(kind, "No event at these sites matched this heuristic."), ""]
         lines += [f"![{r.file}]({r.file})  \n`{r.site}` {r.severity} / {r.type}\n" for r in sub.itertuples()]
     (args.out / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(df)} plots in {args.out}")
