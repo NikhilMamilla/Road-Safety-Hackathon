@@ -55,7 +55,7 @@ def find_csv(site: str, data_root: Path) -> Path:
     if len(csvs) != 1:
         raise PipelineError(
             f"{site}: expected exactly one CSV in {d}, found {len(csvs)}. "
-            f"Download it with `python scripts/download_data.py --site {site}` (see README)."
+            f"Download it with `python scripts/download_data.py {SITES[site]}` (see README)."
         )
     return csvs[0]
 

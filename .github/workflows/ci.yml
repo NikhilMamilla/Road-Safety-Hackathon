@@ -1,0 +1,31 @@
+name: ci
+# Runs on pull requests and on demand only (no push trigger).
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e ".[dev,io,plots]"
+      - run: ruff check .
+      - run: pytest -q
+      - name: Schema validation of a fresh sample run (time-sliced robustness)
+        run: |
+          python -m nearmiss.pipeline --sample --with-robustness --time-slice-s 60 --out /tmp/ci_results
+          python - <<'PY'
+          import json, pathlib
+          from nearmiss import export as X
+          out = pathlib.Path("/tmp/ci_results")
+          for name in X.SITE_FILES:
+              X.validate(name, json.loads((out / "NDA_1_sample" / f"{name}.json").read_text()))
+          X.validate("sites", json.loads((out / "sites.json").read_text()))
+          X.validate("manifest", json.loads((out / "manifest.json").read_text()))
+          print("all outputs valid")
+          PY
