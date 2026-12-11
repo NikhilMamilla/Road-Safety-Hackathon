@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.0.0",
+ "site": "NDA_1_sample",
+ "duration_s": 119.9,
+ "n_tracks": 144,
+ "n_two_wheelers": 51,
+ "counts_by_vtype": {
+  "car": 59,
+  "heavy": 4,
+  "medium": 4,
+  "pedestrian": 1,
+  "three_wheeler": 25,
+  "two_wheeler": 51
+ },
+ "vehicle_hours": 0.4025,
+ "n_events": 106,
+ "n_events_all": 183,
+ "events_per_hour": 3182.6522,
+ "events_per_hour_ci95": [
+  2944.9082,
+  3420.0
+ ],
+ "serious_moderate_per_1000_two_wheelers": 705.8824,
+ "close_passes_per_1000_two_wheelers": 352.9412,
+ "risk_score": 705.8824,
+ "risk_score_ci95": [
+  687.5,
+  714.2857
+ ],
+ "risk_rank": null,
+ "risk_rank_lower_ci": null,
+ "data_quality_flags": [
+  "recording_under_60_min"
+ ]
+}

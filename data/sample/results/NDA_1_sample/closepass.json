@@ -1,0 +1,192 @@
+{
+ "schema_version": "1.0.0",
+ "site": "NDA_1_sample",
+ "population": "two-wheeler events with a measured lateral clearance (detected events, not all passes)",
+ "thresholds_m": [
+  0.5,
+  1.0
+ ],
+ "thresholds_note": "uncalibrated analyst thresholds",
+ "bins_m": [
+  0.0,
+  0.25,
+  0.5,
+  0.75,
+  1.0,
+  1.5,
+  2.0,
+  3.0
+ ],
+ "speed_bands_ms": [
+  "0-2",
+  "2-5",
+  "5-10",
+  ">=10"
+ ],
+ "speed_note": "relative speed at the event's reference timestep (minimum TTC, else minimum gap)",
+ "n_passes": 29,
+ "histogram": {
+  "counts": [
+   12,
+   6,
+   1,
+   2,
+   3,
+   2,
+   2
+  ],
+  "n_above_last_edge": 1,
+  "n": 29
+ },
+ "below_threshold": {
+  "0.5": 18,
+  "1": 21
+ },
+ "by_passed_type": {
+  "car": {
+   "histogram": {
+    "counts": [
+     3,
+     2,
+     0,
+     0,
+     3,
+     1,
+     2
+    ],
+    "n_above_last_edge": 1,
+    "n": 12
+   },
+   "below_threshold": {
+    "0.5": 5,
+    "1": 5
+   }
+  },
+  "three_wheeler": {
+   "histogram": {
+    "counts": [
+     2,
+     3,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "n_above_last_edge": 0,
+    "n": 7
+   },
+   "below_threshold": {
+    "0.5": 5,
+    "1": 6
+   }
+  },
+  "two_wheeler": {
+   "histogram": {
+    "counts": [
+     7,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "n_above_last_edge": 0,
+    "n": 10
+   },
+   "below_threshold": {
+    "0.5": 8,
+    "1": 10
+   }
+  }
+ },
+ "by_speed_band": {
+  "0-2": {
+   "histogram": {
+    "counts": [
+     6,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "n_above_last_edge": 1,
+    "n": 8
+   },
+   "below_threshold": {
+    "0.5": 7,
+    "1": 7
+   }
+  },
+  "2-5": {
+   "histogram": {
+    "counts": [
+     4,
+     3,
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    "n_above_last_edge": 0,
+    "n": 9
+   },
+   "below_threshold": {
+    "0.5": 7,
+    "1": 8
+   }
+  },
+  "5-10": {
+   "histogram": {
+    "counts": [
+     2,
+     2,
+     0,
+     2,
+     2,
+     2,
+     1
+    ],
+    "n_above_last_edge": 0,
+    "n": 11
+   },
+   "below_threshold": {
+    "0.5": 4,
+    "1": 6
+   }
+  },
+  ">=10": {
+   "histogram": {
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "n_above_last_edge": 0,
+    "n": 1
+   },
+   "below_threshold": {
+    "0.5": 0,
+    "1": 0
+   }
+  }
+ },
+ "by_conflict_type": {
+  "following": {
+   "0.5": 14,
+   "1": 17
+  },
+  "side_by_side": {
+   "0.5": 4,
+   "1": 4
+  }
+ }
+}

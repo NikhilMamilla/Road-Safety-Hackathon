@@ -1,0 +1,45 @@
+{
+ "schema_version": "1.0.0",
+ "site": "NDA_1_sample",
+ "status_note": "recommendation, not model-proven; references to be verified before citation",
+ "n_rules_evaluated": 5,
+ "stats": {
+  "n_serious_tw": 18,
+  "top_cell_serious_share": 0.1111,
+  "n_close_pass_tw": 18,
+  "close_pass_heavy_share": 0.0,
+  "max_cell_crossing_merging": 4,
+  "n_serious_moderate_tw": 36,
+  "p85_speed_diff_kmh": 18.5222,
+  "n_serious_moderate_ped_bicycle": 0
+ },
+ "triggered": [
+  {
+   "id": "R1_concentrated_serious",
+   "measure": "Site-specific audit of the top hotspot cell (sight lines, access points, lane marking, informal stopping); consider physical calming or channelisation at that spot.",
+   "rationale": "A large share of the site's serious two-wheeler conflicts falls in one 5 m cell, so a local measure could address a disproportionate part of the observed risk.",
+   "reference": "to be verified before citation",
+   "status": "recommendation, not model-proven",
+   "evidence": [
+    {
+     "metric": "top_cell_serious_share",
+     "value": 0.1111,
+     "op": ">=",
+     "threshold": 0.1
+    },
+    {
+     "metric": "n_serious_tw",
+     "value": 18,
+     "op": ">=",
+     "threshold": 10
+    }
+   ],
+   "location": {
+    "ix": 24,
+    "iy": 7,
+    "x_min": 90.0,
+    "y_min": 75.0
+   }
+  }
+ ]
+}

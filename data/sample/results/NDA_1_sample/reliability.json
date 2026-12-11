@@ -1,0 +1,298 @@
+{
+ "schema_version": "1.0.0",
+ "site": "NDA_1_sample",
+ "status": "computed",
+ "block_s": 60.0,
+ "n_blocks": 2,
+ "recording_minutes": 1.9983,
+ "seed": 20270102,
+ "n_boot": 500,
+ "rates": {
+  "events_per_hour": {
+   "value": 3182.6522,
+   "ci95": [
+    2944.9082,
+    3420.0
+   ]
+  },
+  "serious_moderate_per_1000_two_wheelers": {
+   "value": 705.8824,
+   "ci95": [
+    687.5,
+    714.2857
+   ]
+  },
+  "close_passes_per_1000_two_wheelers": {
+   "value": 352.9412,
+   "ci95": [
+    342.8571,
+    375.0
+   ]
+  }
+ },
+ "hotspot_rank_ci": [
+  {
+   "ix": 23,
+   "iy": 7,
+   "x_min": 85.0,
+   "y_min": 75.0,
+   "rank": 1,
+   "rank_ci95": [
+    1.0,
+    8.0
+   ],
+   "p_in_top_k": 1.0
+  },
+  {
+   "ix": 24,
+   "iy": 7,
+   "x_min": 90.0,
+   "y_min": 75.0,
+   "rank": 2,
+   "rank_ci95": [
+    1.0,
+    3.0
+   ],
+   "p_in_top_k": 1.0
+  },
+  {
+   "ix": 26,
+   "iy": 6,
+   "x_min": 100.0,
+   "y_min": 70.0,
+   "rank": 3,
+   "rank_ci95": [
+    2.0,
+    47.0
+   ],
+   "p_in_top_k": 0.766
+  },
+  {
+   "ix": 27,
+   "iy": 6,
+   "x_min": 105.0,
+   "y_min": 70.0,
+   "rank": 4,
+   "rank_ci95": [
+    4.0,
+    11.0
+   ],
+   "p_in_top_k": 0.766
+  },
+  {
+   "ix": 22,
+   "iy": 7,
+   "x_min": 80.0,
+   "y_min": 75.0,
+   "rank": 5,
+   "rank_ci95": [
+    5.0,
+    15.0
+   ],
+   "p_in_top_k": 0.766
+  },
+  {
+   "ix": 25,
+   "iy": 7,
+   "x_min": 95.0,
+   "y_min": 75.0,
+   "rank": 6,
+   "rank_ci95": [
+    2.0,
+    18.0
+   ],
+   "p_in_top_k": 0.732
+  },
+  {
+   "ix": 26,
+   "iy": 7,
+   "x_min": 100.0,
+   "y_min": 75.0,
+   "rank": 7,
+   "rank_ci95": [
+    7.0,
+    11.0
+   ],
+   "p_in_top_k": 0.732
+  },
+  {
+   "ix": 25,
+   "iy": 6,
+   "x_min": 95.0,
+   "y_min": 70.0,
+   "rank": 8,
+   "rank_ci95": [
+    7.0,
+    31.0
+   ],
+   "p_in_top_k": 0.766
+  },
+  {
+   "ix": 26,
+   "iy": 5,
+   "x_min": 100.0,
+   "y_min": 65.0,
+   "rank": 9,
+   "rank_ci95": [
+    4.0,
+    46.0
+   ],
+   "p_in_top_k": 0.766
+  },
+  {
+   "ix": 28,
+   "iy": 6,
+   "x_min": 110.0,
+   "y_min": 70.0,
+   "rank": 10,
+   "rank_ci95": [
+    9.0,
+    32.0
+   ],
+   "p_in_top_k": 0.766
+  },
+  {
+   "ix": 31,
+   "iy": 1,
+   "x_min": 125.0,
+   "y_min": 45.0,
+   "rank": 11,
+   "rank_ci95": [
+    11.0,
+    18.0
+   ],
+   "p_in_top_k": 0.0
+  },
+  {
+   "ix": 31,
+   "iy": 2,
+   "x_min": 125.0,
+   "y_min": 50.0,
+   "rank": 12,
+   "rank_ci95": [
+    10.0,
+    36.0
+   ],
+   "p_in_top_k": 0.268
+  },
+  {
+   "ix": 7,
+   "iy": 7,
+   "x_min": 5.0,
+   "y_min": 75.0,
+   "rank": 13,
+   "rank_ci95": [
+    5.0,
+    37.0
+   ],
+   "p_in_top_k": 0.268
+  },
+  {
+   "ix": 1,
+   "iy": 1,
+   "x_min": -25.0,
+   "y_min": 45.0,
+   "rank": 14,
+   "rank_ci95": [
+    3.0,
+    34.0
+   ],
+   "p_in_top_k": 0.234
+  },
+  {
+   "ix": 6,
+   "iy": 1,
+   "x_min": 0.0,
+   "y_min": 45.0,
+   "rank": 15,
+   "rank_ci95": [
+    4.0,
+    37.0
+   ],
+   "p_in_top_k": 0.234
+  },
+  {
+   "ix": 6,
+   "iy": 7,
+   "x_min": 0.0,
+   "y_min": 75.0,
+   "rank": 16,
+   "rank_ci95": [
+    5.0,
+    38.0
+   ],
+   "p_in_top_k": 0.234
+  },
+  {
+   "ix": 7,
+   "iy": 0,
+   "x_min": 5.0,
+   "y_min": 40.0,
+   "rank": 17,
+   "rank_ci95": [
+    6.0,
+    39.0
+   ],
+   "p_in_top_k": 0.234
+  },
+  {
+   "ix": 23,
+   "iy": 3,
+   "x_min": 85.0,
+   "y_min": 55.0,
+   "rank": 18,
+   "rank_ci95": [
+    7.0,
+    50.0
+   ],
+   "p_in_top_k": 0.234
+  },
+  {
+   "ix": 24,
+   "iy": 2,
+   "x_min": 90.0,
+   "y_min": 50.0,
+   "rank": 19,
+   "rank_ci95": [
+    9.0,
+    51.0
+   ],
+   "p_in_top_k": 0.234
+  },
+  {
+   "ix": 27,
+   "iy": 4,
+   "x_min": 105.0,
+   "y_min": 60.0,
+   "rank": 20,
+   "rank_ci95": [
+    12.0,
+    49.0
+   ],
+   "p_in_top_k": 0.0
+  }
+ ],
+ "split_half": {
+  "n_split": 200,
+  "n_cells": 3,
+  "spearman_mean": -0.5,
+  "spearman_p5_p95": [
+   -0.5,
+   -0.5
+  ],
+  "spearman_brown_full_length": -2.0,
+  "top_k_overlap_mean": 0.2
+ },
+ "minutes_needed": {
+  "target_mean_top_k_overlap": 0.8,
+  "top_k": 10,
+  "curve": [
+   {
+    "minutes": 1.0,
+    "mean_top_k_overlap": 0.2
+   }
+  ],
+  "minutes_to_target": null,
+  "statement": "This recording is 2 min long, so independent sub-recordings can be compared only up to 1 min each. The target agreement (80% of the top-10) was NOT reached within that length; a longer recording would be needed and how much longer cannot be measured here. Sites are single 41-66 min recordings of unknown time of day: no day-to-day or peak/off-peak variation is captured."
+ }
+}
