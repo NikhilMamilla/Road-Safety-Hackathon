@@ -4,16 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nearmiss"
-version = "0.1.0"
-description = "Two-wheeler near-miss analytics engine: data foundation layer (Part 1)"
+version = "0.3.0"
+description = "Two-wheeler near-miss analytics engine for UAV trajectory data"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26", "pandas>=2.1", "pyyaml>=6", "pydantic>=2.5", "scipy>=1.11"]
+dependencies = [
+    "numpy>=1.26", "pandas>=2.1", "pyyaml>=6", "pydantic>=2.5", "scipy>=1.11",
+    "jsonschema>=4.18",  # validates every JSON output against docs/schema
+    "pyarrow>=14",  # robustness cache (parquet)
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
-io = ["pyarrow>=14", "psutil>=5.9"]  # parquet output and peak-memory reporting in the CLI
+io = ["psutil>=5.9"]  # peak-memory reporting
+plots = ["matplotlib>=3.8"]  # failure-case gallery and label-sheet plots
 
 [tool.setuptools.packages.find]
 where = ["src"]

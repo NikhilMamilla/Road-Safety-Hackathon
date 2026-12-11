@@ -1,0 +1,202 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/conflicts.schema.json",
+ "title": "conflicts",
+ "description": "One row per pair encounter (Part 2 events). null = none within the horizon / not applicable.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "site": {
+   "type": "string"
+  },
+  "n_conflicts": {
+   "type": "integer"
+  },
+  "conflicts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "conflict_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{12}$"
+     },
+     "site": {
+      "type": "string"
+     },
+     "t_start": {
+      "type": "number"
+     },
+     "t_end": {
+      "type": "number"
+     },
+     "a_id": {
+      "type": "integer"
+     },
+     "b_id": {
+      "type": "integer"
+     },
+     "a_type": {
+      "enum": [
+       "two_wheeler",
+       "car",
+       "three_wheeler",
+       "bus",
+       "heavy",
+       "medium",
+       "bicycle",
+       "pedestrian"
+      ]
+     },
+     "b_type": {
+      "enum": [
+       "two_wheeler",
+       "car",
+       "three_wheeler",
+       "bus",
+       "heavy",
+       "medium",
+       "bicycle",
+       "pedestrian"
+      ]
+     },
+     "involves_two_wheeler": {
+      "type": "boolean"
+     },
+     "involves_pedestrian_or_bicycle": {
+      "type": "boolean"
+     },
+     "ttc_min_s": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "t_at_ttc_min": {
+      "type": "number"
+     },
+     "pet_s": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "drac_max_ms2": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "lateral_clearance_min_m": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "gap_min_m": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "rel_speed_at_ttc_min_ms": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "speed_diff_ms": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "approach_angle_deg": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     },
+     "conflict_type": {
+      "enum": [
+       "following",
+       "side_by_side",
+       "merging_diverging",
+       "crossing",
+       "opposing"
+      ]
+     },
+     "severity": {
+      "enum": [
+       "serious",
+       "moderate",
+       "minor"
+      ]
+     },
+     "severity_data_driven": {
+      "enum": [
+       "serious",
+       "moderate",
+       "minor"
+      ]
+     },
+     "quality_flags": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "stationary_involved",
+        "short_track",
+        "possible_id_switch",
+        "heading_derived",
+        "footprints_overlap"
+       ]
+      }
+     }
+    },
+    "required": [
+     "conflict_id",
+     "site",
+     "t_start",
+     "t_end",
+     "a_id",
+     "b_id",
+     "a_type",
+     "b_type",
+     "involves_two_wheeler",
+     "involves_pedestrian_or_bicycle",
+     "ttc_min_s",
+     "t_at_ttc_min",
+     "pet_s",
+     "drac_max_ms2",
+     "lateral_clearance_min_m",
+     "gap_min_m",
+     "rel_speed_at_ttc_min_ms",
+     "speed_diff_ms",
+     "approach_angle_deg",
+     "x",
+     "y",
+     "conflict_type",
+     "severity",
+     "severity_data_driven",
+     "quality_flags"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "site",
+  "n_conflicts",
+  "conflicts"
+ ],
+ "additionalProperties": false
+}

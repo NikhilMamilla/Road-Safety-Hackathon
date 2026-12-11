@@ -1,0 +1,227 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/sensitivity.schema.json",
+ "title": "sensitivity",
+ "description": "Robustness suite: counts and hotspot rank stability under changed assumptions, or status not_run.",
+ "oneOf": [
+  {
+   "type": "object",
+   "properties": {
+    "schema_version": {
+     "const": "1.0.0"
+    },
+    "site": {
+     "type": "string"
+    },
+    "status": {
+     "const": "computed"
+    },
+    "time_slice_s": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "duration_s": {
+     "type": "number"
+    },
+    "population": {
+     "type": "string"
+    },
+    "cell_m": {
+     "type": "number"
+    },
+    "min_cell_events": {
+     "type": "integer"
+    },
+    "top_k": {
+     "type": "integer"
+    },
+    "stability_rule": {
+     "type": "string"
+    },
+    "variants": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "variant": {
+        "type": "string"
+       },
+       "kind": {
+        "enum": [
+         "baseline",
+         "footprint_scale",
+         "smoothing",
+         "noise",
+         "ttc_threshold"
+        ]
+       },
+       "value": {
+        "type": "number"
+       },
+       "n_events": {
+        "type": "integer"
+       },
+       "n_serious": {
+        "type": "integer"
+       },
+       "n_moderate": {
+        "type": "integer"
+       },
+       "n_minor": {
+        "type": "integer"
+       },
+       "n_cells_compared": {
+        "type": "integer"
+       },
+       "kendall_tau": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "spearman_rho": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "top_k_overlap": {
+        "type": "number"
+       },
+       "top3_in_variant_top_k": {
+        "type": "integer"
+       },
+       "top3_in_variant_top3": {
+        "type": "integer"
+       },
+       "ranking_stable": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "variant",
+       "kind",
+       "value",
+       "n_events",
+       "n_serious",
+       "n_moderate",
+       "n_minor",
+       "n_cells_compared",
+       "kendall_tau",
+       "spearman_rho",
+       "top_k_overlap",
+       "top3_in_variant_top_k",
+       "top3_in_variant_top3",
+       "ranking_stable"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "verdict": {
+     "type": "string"
+    },
+    "unstable_variants": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "plot_data": {
+     "type": "object",
+     "properties": {
+      "cells": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "ix": {
+          "type": "integer"
+         },
+         "iy": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ix",
+         "iy"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "x_min": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       }
+      },
+      "y_min": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       }
+      },
+      "scores_by_variant": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "required": [
+      "cells",
+      "x_min",
+      "y_min",
+      "scores_by_variant"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "schema_version",
+    "site",
+    "status",
+    "time_slice_s",
+    "duration_s",
+    "population",
+    "cell_m",
+    "min_cell_events",
+    "top_k",
+    "stability_rule",
+    "variants",
+    "verdict",
+    "unstable_variants",
+    "plot_data"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "schema_version": {
+     "const": "1.0.0"
+    },
+    "site": {
+     "type": "string"
+    },
+    "status": {
+     "const": "not_run"
+    },
+    "reason": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "schema_version",
+    "site",
+    "status",
+    "reason"
+   ],
+   "additionalProperties": false
+  }
+ ]
+}

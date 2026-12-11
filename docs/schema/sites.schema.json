@@ -1,0 +1,195 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/sites.schema.json",
+ "title": "sites",
+ "description": "All sites with exposure-normalised rates, risk score with 95% CI and the site ranking.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "risk_score_definition": {
+   "type": "string"
+  },
+  "sites": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "schema_version": {
+      "const": "1.0.0"
+     },
+     "site": {
+      "type": "string"
+     },
+     "duration_s": {
+      "type": "number"
+     },
+     "n_tracks": {
+      "type": "integer"
+     },
+     "n_two_wheelers": {
+      "type": "integer"
+     },
+     "counts_by_vtype": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      }
+     },
+     "vehicle_hours": {
+      "type": "number"
+     },
+     "n_events": {
+      "type": "integer"
+     },
+     "n_events_all": {
+      "type": "integer"
+     },
+     "events_per_hour": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "events_per_hour_ci95": {
+      "type": "array",
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "serious_moderate_per_1000_two_wheelers": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "close_passes_per_1000_two_wheelers": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "risk_score": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "risk_score_ci95": {
+      "type": "array",
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "risk_rank": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "risk_rank_lower_ci": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "data_quality_flags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "schema_version",
+     "site",
+     "duration_s",
+     "n_tracks",
+     "n_two_wheelers",
+     "counts_by_vtype",
+     "vehicle_hours",
+     "n_events",
+     "n_events_all",
+     "events_per_hour",
+     "events_per_hour_ci95",
+     "serious_moderate_per_1000_two_wheelers",
+     "close_passes_per_1000_two_wheelers",
+     "risk_score",
+     "risk_score_ci95",
+     "risk_rank",
+     "risk_rank_lower_ci",
+     "data_quality_flags"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "site_ranking": {
+   "type": "object",
+   "properties": {
+    "by_risk_score": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "by_lower_ci": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "same_order_on_lower_ci": {
+     "type": "boolean"
+    },
+    "overlapping_ci_pairs": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "adjacent_overlapping_pairs": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "statement": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "by_risk_score",
+    "by_lower_ci",
+    "same_order_on_lower_ci",
+    "overlapping_ci_pairs",
+    "adjacent_overlapping_pairs",
+    "statement"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema_version",
+  "risk_score_definition",
+  "sites",
+  "site_ranking"
+ ],
+ "additionalProperties": false
+}

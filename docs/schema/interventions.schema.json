@@ -1,0 +1,133 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/interventions.schema.json",
+ "title": "interventions",
+ "description": "Rules from config/interventions.yaml that fired, with their evidence. Recommendations, not model-proven.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "site": {
+   "type": "string"
+  },
+  "status_note": {
+   "type": "string"
+  },
+  "n_rules_evaluated": {
+   "type": "integer"
+  },
+  "stats": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number"
+   }
+  },
+  "triggered": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "measure": {
+      "type": "string"
+     },
+     "rationale": {
+      "type": "string"
+     },
+     "reference": {
+      "type": "string"
+     },
+     "status": {
+      "const": "recommendation, not model-proven"
+     },
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "metric": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        },
+        "op": {
+         "enum": [
+          ">=",
+          ">",
+          "<=",
+          "<",
+          "=="
+         ]
+        },
+        "threshold": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "metric",
+        "value",
+        "op",
+        "threshold"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "location": {
+      "oneOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "properties": {
+         "ix": {
+          "type": "integer"
+         },
+         "iy": {
+          "type": "integer"
+         },
+         "x_min": {
+          "type": "number"
+         },
+         "y_min": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "ix",
+         "iy",
+         "x_min",
+         "y_min"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "measure",
+     "rationale",
+     "reference",
+     "status",
+     "evidence",
+     "location"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "site",
+  "status_note",
+  "n_rules_evaluated",
+  "stats",
+  "triggered"
+ ],
+ "additionalProperties": false
+}

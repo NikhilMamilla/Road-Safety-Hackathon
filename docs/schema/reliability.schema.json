@@ -1,0 +1,281 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/reliability.schema.json",
+ "title": "reliability",
+ "description": "Block bootstrap CIs, split-half reliability and the minutes-needed curve, from one recording.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "site": {
+   "type": "string"
+  },
+  "status": {
+   "const": "computed"
+  },
+  "block_s": {
+   "type": "number"
+  },
+  "n_blocks": {
+   "type": "integer"
+  },
+  "recording_minutes": {
+   "type": "number"
+  },
+  "seed": {
+   "type": "integer"
+  },
+  "n_boot": {
+   "type": "integer"
+  },
+  "rates": {
+   "type": "object",
+   "properties": {
+    "events_per_hour": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "ci95": {
+       "type": "array",
+       "items": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "value",
+      "ci95"
+     ],
+     "additionalProperties": false
+    },
+    "serious_moderate_per_1000_two_wheelers": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "ci95": {
+       "type": "array",
+       "items": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "value",
+      "ci95"
+     ],
+     "additionalProperties": false
+    },
+    "close_passes_per_1000_two_wheelers": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "ci95": {
+       "type": "array",
+       "items": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "value",
+      "ci95"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "events_per_hour",
+    "serious_moderate_per_1000_two_wheelers",
+    "close_passes_per_1000_two_wheelers"
+   ],
+   "additionalProperties": false
+  },
+  "hotspot_rank_ci": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "ix": {
+      "type": "integer"
+     },
+     "iy": {
+      "type": "integer"
+     },
+     "x_min": {
+      "type": "number"
+     },
+     "y_min": {
+      "type": "number"
+     },
+     "rank": {
+      "type": "integer"
+     },
+     "rank_ci95": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "p_in_top_k": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "ix",
+     "iy",
+     "x_min",
+     "y_min",
+     "rank",
+     "rank_ci95",
+     "p_in_top_k"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "split_half": {
+   "type": "object",
+   "properties": {
+    "n_split": {
+     "type": "integer"
+    },
+    "n_cells": {
+     "type": "integer"
+    },
+    "spearman_mean": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "spearman_p5_p95": {
+     "type": [
+      "array",
+      "null"
+     ],
+     "items": {
+      "type": "number"
+     }
+    },
+    "spearman_brown_full_length": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "top_k_overlap_mean": {
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "n_split",
+    "n_cells",
+    "spearman_mean",
+    "spearman_p5_p95",
+    "spearman_brown_full_length",
+    "top_k_overlap_mean"
+   ],
+   "additionalProperties": false
+  },
+  "minutes_needed": {
+   "type": "object",
+   "properties": {
+    "target_mean_top_k_overlap": {
+     "type": "number"
+    },
+    "top_k": {
+     "type": "integer"
+    },
+    "curve": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "minutes": {
+        "type": "number"
+       },
+       "mean_top_k_overlap": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "minutes",
+       "mean_top_k_overlap"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "minutes_to_target": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "statement": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "target_mean_top_k_overlap",
+    "top_k",
+    "curve",
+    "minutes_to_target",
+    "statement"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema_version",
+  "site",
+  "status",
+  "block_s",
+  "n_blocks",
+  "recording_minutes",
+  "seed",
+  "n_boot",
+  "rates",
+  "hotspot_rank_ci",
+  "split_half",
+  "minutes_needed"
+ ],
+ "additionalProperties": false
+}

@@ -1,0 +1,120 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/quality.schema.json",
+ "title": "quality",
+ "description": "Data quality and coverage. No time-of-day information exists in the data.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "site": {
+   "type": "string"
+  },
+  "duration_s": {
+   "type": "number"
+  },
+  "tracks_kept": {
+   "type": "integer"
+  },
+  "tracks_raw": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "tracks_dropped_short": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "rows_dropped_bad": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "counts_by_vtype": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer"
+   }
+  },
+  "id_switch_suspects": {
+   "type": "object",
+   "properties": {
+    "n_suspected_pairs": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "n_tracks_involved": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "n_suspected_pairs",
+    "n_tracks_involved"
+   ],
+   "additionalProperties": false
+  },
+  "teleports": {
+   "type": "object"
+  },
+  "sampling_step_s": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "resample_dt_s": {
+   "type": "number"
+  },
+  "heading_source": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "footprint_source": {
+   "type": "string"
+  },
+  "coverage_statement": {
+   "type": "string"
+  },
+  "data_quality_flags": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "resample": {
+   "type": "object"
+  }
+ },
+ "required": [
+  "schema_version",
+  "site",
+  "duration_s",
+  "tracks_kept",
+  "tracks_raw",
+  "tracks_dropped_short",
+  "rows_dropped_bad",
+  "counts_by_vtype",
+  "id_switch_suspects",
+  "teleports",
+  "sampling_step_s",
+  "resample_dt_s",
+  "heading_source",
+  "footprint_source",
+  "coverage_statement",
+  "data_quality_flags",
+  "resample"
+ ],
+ "additionalProperties": false
+}

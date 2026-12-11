@@ -1,0 +1,69 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/manifest.schema.json",
+ "title": "manifest",
+ "description": "Index of a results folder: sites, files, provenance and data licence.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "generated_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "git_commit": {
+   "type": "string"
+  },
+  "config_hash": {
+   "type": "string"
+  },
+  "package_version": {
+   "type": "string"
+  },
+  "sites": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "files": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   }
+  },
+  "data_licence": {
+   "const": "CC BY 4.0"
+  },
+  "data_citation": {
+   "type": "string"
+  },
+  "sample_note": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "disclaimer": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "schema_version",
+  "generated_at",
+  "git_commit",
+  "config_hash",
+  "package_version",
+  "sites",
+  "files",
+  "data_licence",
+  "data_citation",
+  "sample_note",
+  "disclaimer"
+ ],
+ "additionalProperties": false
+}

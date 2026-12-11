@@ -1,0 +1,271 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/hotspots.schema.json",
+ "title": "hotspots",
+ "description": "5 m grid cells holding at least one event, ranked by severity-weighted two-wheeler score, and the risk profile along the dominant flow axis.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "site": {
+   "type": "string"
+  },
+  "population": {
+   "type": "string"
+  },
+  "cell_m": {
+   "type": "number"
+  },
+  "x_range": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "y_range": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "grid": {
+   "type": "object",
+   "properties": {
+    "x0": {
+     "type": "number"
+    },
+    "y0": {
+     "type": "number"
+    },
+    "nx": {
+     "type": "integer"
+    },
+    "ny": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "x0",
+    "y0",
+    "nx",
+    "ny"
+   ],
+   "additionalProperties": false
+  },
+  "weights": {
+   "type": "object",
+   "properties": {
+    "serious": {
+     "type": "number"
+    },
+    "moderate": {
+     "type": "number"
+    },
+    "minor": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "serious",
+    "moderate",
+    "minor"
+   ],
+   "additionalProperties": false
+  },
+  "weights_note": {
+   "type": "string"
+  },
+  "min_passes": {
+   "type": "integer"
+  },
+  "cells": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "ix": {
+      "type": "integer"
+     },
+     "iy": {
+      "type": "integer"
+     },
+     "x_min": {
+      "type": "number"
+     },
+     "y_min": {
+      "type": "number"
+     },
+     "n_events": {
+      "type": "integer"
+     },
+     "n_serious": {
+      "type": "integer"
+     },
+     "n_moderate": {
+      "type": "integer"
+     },
+     "n_close_pass": {
+      "type": "integer"
+     },
+     "score": {
+      "type": "number"
+     },
+     "rank": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "passes": {
+      "type": "integer"
+     },
+     "track_seconds": {
+      "type": "number"
+     },
+     "score_per_100_passes": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "rank_per_100_passes": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "all_n_events": {
+      "type": "integer"
+     },
+     "all_score": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "ix",
+     "iy",
+     "x_min",
+     "y_min",
+     "n_events",
+     "n_serious",
+     "n_moderate",
+     "n_close_pass",
+     "score",
+     "rank",
+     "passes",
+     "track_seconds",
+     "score_per_100_passes",
+     "rank_per_100_passes",
+     "all_n_events",
+     "all_score"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "axis": {
+   "type": "object",
+   "properties": {
+    "origin": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "direction": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "segment_m": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "origin",
+    "direction",
+    "segment_m"
+   ],
+   "additionalProperties": false
+  },
+  "profile": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "s_start_m": {
+      "type": "number"
+     },
+     "s_end_m": {
+      "type": "number"
+     },
+     "n_events": {
+      "type": "integer"
+     },
+     "n_serious": {
+      "type": "integer"
+     },
+     "n_moderate": {
+      "type": "integer"
+     },
+     "n_close_pass": {
+      "type": "integer"
+     },
+     "score": {
+      "type": "number"
+     },
+     "passes": {
+      "type": "integer"
+     },
+     "score_per_100_passes": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "all_n_events": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "s_start_m",
+     "s_end_m",
+     "n_events",
+     "n_serious",
+     "n_moderate",
+     "n_close_pass",
+     "score",
+     "passes",
+     "score_per_100_passes",
+     "all_n_events"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "site",
+  "population",
+  "cell_m",
+  "x_range",
+  "y_range",
+  "grid",
+  "weights",
+  "weights_note",
+  "min_passes",
+  "cells",
+  "axis",
+  "profile"
+ ],
+ "additionalProperties": false
+}

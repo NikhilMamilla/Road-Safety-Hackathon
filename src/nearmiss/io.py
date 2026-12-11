@@ -109,9 +109,7 @@ def load_site(path: str | Path, heading: HeadingCfg | None = None) -> pd.DataFra
     keys = df["type_raw"].str.lower()
     unknown = sorted(set(df.loc[~keys.isin(TYPE_MAP), "type_raw"]))
     if unknown:
-        raise UnknownVehicleTypeError(
-            f"{path.name}: unknown vehicle type(s) {unknown}; known: {sorted(TYPE_MAP)}"
-        )
+        raise UnknownVehicleTypeError(f"{path.name}: unknown vehicle type(s) {unknown}; known: {sorted(TYPE_MAP)}")
     df["vtype"] = keys.map(lambda k: TYPE_MAP[k].value).astype(object)
     df["track_id"] = df["track_id"].astype("int64")
     df["speed_ms"] = df["speed_kmh"] / 3.6
@@ -127,8 +125,11 @@ def load_site(path: str | Path, heading: HeadingCfg | None = None) -> pd.DataFra
     else:
         h = heading or HeadingCfg()
         df["heading_rad"], n_undetermined = derive_heading(
-            df["track_id"].to_numpy(), df["x"].to_numpy(float), df["y"].to_numpy(float),
-            h.half_window, h.min_disp_m,
+            df["track_id"].to_numpy(),
+            df["x"].to_numpy(float),
+            df["y"].to_numpy(float),
+            h.half_window,
+            h.min_disp_m,
         )
         source = "derived from motion"
         if n_undetermined:
@@ -138,9 +139,13 @@ def load_site(path: str | Path, heading: HeadingCfg | None = None) -> pd.DataFra
     cols += [c for c in ("tan_acc", "lat_acc") if c in df.columns]
     out = df[cols]
     out.attrs["load"] = {
-        "file": path.name, "rows_read": n_read, "rows_dropped_bad": n_bad,
-        "heading_source": source, "rows_heading_undetermined": n_undetermined,
-        "delimiter": sep, "decimal": decimal,
+        "file": path.name,
+        "rows_read": n_read,
+        "rows_dropped_bad": n_bad,
+        "heading_source": source,
+        "rows_heading_undetermined": n_undetermined,
+        "delimiter": sep,
+        "decimal": decimal,
     }
     return out
 
@@ -191,6 +196,7 @@ def load_tracks(path: str | Path, config: Config | None = None, site: str | None
     cfg = config or load_config()
     path = Path(path)
     raw = load_site(path, cfg.heading)
+    from_file = float(((raw["w"] > 0) & (raw["l"] > 0)).mean()) if len(raw) else 0.0
     raw["w"], raw["l"] = resolve_footprint(raw["w"], raw["l"], raw["vtype"], cfg.footprint_fallback)
     tracks, rstats = resample_tracks(raw, cfg.resample.dt, cfg.resample.min_track_s)
     if tracks.empty:
@@ -200,6 +206,15 @@ def load_tracks(path: str | Path, config: Config | None = None, site: str | None
     meta = site_metadata(tracks, name)
     quality = quality_report(raw, tracks, cfg.quality, cfg.resample.min_track_s)
     meta.update(load=raw.attrs["load"], resample=rstats, quality=quality)
+    # either way the boxes are per-class constants, not measured vehicles (docs/DATA.md)
+    meta["footprint"] = {
+        "source": "class default (file size columns)"
+        if from_file == 1.0
+        else "class default (config footprint_fallback)"
+        if from_file == 0.0
+        else "class default (file size columns, config fallback for some rows)",
+        "share_rows_from_file": round(from_file, 5),
+    }
     tracks.attrs["site"] = meta
     return tracks
 

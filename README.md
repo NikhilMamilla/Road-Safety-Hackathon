@@ -88,7 +88,7 @@ Fixtures in `tests/fixtures/` are tiny hand-made **synthetic** files, not real d
 - Heading is the dataset's `Angle` where present; otherwise derived from motion (checked against the real `Angle` on NDA_1: median error 0.001 rad on moving vehicles), and is unreliable for near-stationary vehicles.
 - Quality flags (ID switches, duplicates) are heuristics, not ground truth.
 - Midblock sites in Delhi/NCR only; very few pedestrians. DEL5 is one-direction traffic, so it has no crossing conflicts.
-- Thresholds (TTC 1.5/3 s, PET 1/2 s, DRAC 3.35 m/s², close pass 0.5 m) are literature-style or analyst choices, not calibrated to Indian traffic.
+- Thresholds (TTC 1.5/3 s, PET 1/2 s, DRAC 3.35 m/sÂ², close pass 0.5 m) are literature-style or analyst choices, not calibrated to Indian traffic.
 
 ## Data credit
 

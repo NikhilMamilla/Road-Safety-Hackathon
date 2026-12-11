@@ -1,0 +1,116 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/tracks.schema.json",
+ "title": "tracks",
+ "description": "Downsampled trajectories for replay: every track in a stored conflict plus a fixed-seed sample of others.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "site": {
+   "type": "string"
+  },
+  "dt_s": {
+   "type": "number"
+  },
+  "x_range": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "y_range": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "n_tracks_total": {
+   "type": "integer"
+  },
+  "n_tracks_in_conflicts": {
+   "type": "integer"
+  },
+  "n_tracks_sampled_other": {
+   "type": "integer"
+  },
+  "pts_fields": {
+   "const": [
+    "t_s",
+    "x_m",
+    "y_m",
+    "speed_kmh"
+   ]
+  },
+  "tracks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "type": {
+      "enum": [
+       "two_wheeler",
+       "car",
+       "three_wheeler",
+       "bus",
+       "heavy",
+       "medium",
+       "bicycle",
+       "pedestrian"
+      ]
+     },
+     "w": {
+      "type": "number"
+     },
+     "l": {
+      "type": "number"
+     },
+     "in_conflict": {
+      "type": "boolean"
+     },
+     "pts": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 4,
+       "maxItems": 4
+      }
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "w",
+     "l",
+     "in_conflict",
+     "pts"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "site",
+  "dt_s",
+  "x_range",
+  "y_range",
+  "n_tracks_total",
+  "n_tracks_in_conflicts",
+  "n_tracks_sampled_other",
+  "pts_fields",
+  "tracks"
+ ],
+ "additionalProperties": false
+}

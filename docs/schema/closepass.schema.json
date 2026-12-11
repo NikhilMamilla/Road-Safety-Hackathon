@@ -1,0 +1,184 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/closepass.schema.json",
+ "title": "closepass",
+ "description": "Two-wheeler minimum lateral clearance among detected events; thresholds are uncalibrated.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "site": {
+   "type": "string"
+  },
+  "population": {
+   "type": "string"
+  },
+  "thresholds_m": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   }
+  },
+  "thresholds_note": {
+   "type": "string"
+  },
+  "bins_m": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   }
+  },
+  "speed_bands_ms": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "speed_note": {
+   "type": "string"
+  },
+  "n_passes": {
+   "type": "integer"
+  },
+  "histogram": {
+   "type": "object",
+   "properties": {
+    "counts": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     }
+    },
+    "n_above_last_edge": {
+     "type": "integer"
+    },
+    "n": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "counts",
+    "n_above_last_edge",
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "below_threshold": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer"
+   }
+  },
+  "by_passed_type": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "histogram": {
+      "type": "object",
+      "properties": {
+       "counts": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       },
+       "n_above_last_edge": {
+        "type": "integer"
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "counts",
+       "n_above_last_edge",
+       "n"
+      ],
+      "additionalProperties": false
+     },
+     "below_threshold": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      }
+     }
+    },
+    "required": [
+     "histogram",
+     "below_threshold"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "by_speed_band": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "histogram": {
+      "type": "object",
+      "properties": {
+       "counts": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       },
+       "n_above_last_edge": {
+        "type": "integer"
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "counts",
+       "n_above_last_edge",
+       "n"
+      ],
+      "additionalProperties": false
+     },
+     "below_threshold": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      }
+     }
+    },
+    "required": [
+     "histogram",
+     "below_threshold"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "by_conflict_type": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "integer"
+    }
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "site",
+  "population",
+  "thresholds_m",
+  "thresholds_note",
+  "bins_m",
+  "speed_bands_ms",
+  "speed_note",
+  "n_passes",
+  "histogram",
+  "below_threshold",
+  "by_passed_type",
+  "by_speed_band",
+  "by_conflict_type"
+ ],
+ "additionalProperties": false
+}
