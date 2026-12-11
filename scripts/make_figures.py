@@ -62,6 +62,11 @@ def style(site: str) -> dict:
     return {"color": SERIES[i], "marker": MARKERS[i]}
 
 
+def ordered(data: dict) -> list[str]:
+    """Known sites in their fixed order (stable colours), then any other site (e.g. the sample)."""
+    return [s for s in SITE_ORDER if s in data] + sorted(s for s in data if s not in SITE_ORDER)
+
+
 def note(fig, text: str) -> None:
     fig.text(0.01, 0.01, text, fontsize=7, color=INK2, va="bottom")
 
@@ -124,7 +129,7 @@ def fig_hotspots(site: str, hs: dict, rel: dict, out: Path) -> None:
 
 
 def fig_profiles(data: dict, out: Path) -> None:
-    sites = [s for s in SITE_ORDER if s in data]
+    sites = ordered(data)
     fig, axes = plt.subplots(len(sites), 1, figsize=(7.5, 1.5 * len(sites) + 0.8), sharex=False)
     axes = np.atleast_1d(axes)
     for ax, s in zip(axes, sites, strict=True):
@@ -144,7 +149,7 @@ def fig_profiles(data: dict, out: Path) -> None:
 
 
 def fig_sensitivity(data: dict, out: Path) -> None:
-    sites = [s for s in SITE_ORDER if s in data and data[s]["sensitivity"].get("status") == "computed"]
+    sites = [s for s in ordered(data) if data[s]["sensitivity"].get("status") == "computed"]
     if not sites:
         return
     names = [v["variant"] for v in data[sites[0]]["sensitivity"]["variants"] if v["kind"] != "baseline"]
@@ -181,7 +186,7 @@ def fig_sensitivity(data: dict, out: Path) -> None:
 def fig_minutes(data: dict, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(6.8, 3.6))
     target = None
-    for s in [s for s in SITE_ORDER if s in data]:
+    for s in ordered(data):
         mn = data[s]["reliability"]["minutes_needed"]
         target = mn["target_mean_top_k_overlap"]
         c = [p for p in mn["curve"] if p["mean_top_k_overlap"] is not None]
@@ -202,7 +207,7 @@ def fig_minutes(data: dict, out: Path) -> None:
 
 
 def fig_closepass(data: dict, out: Path) -> None:
-    sites = [s for s in SITE_ORDER if s in data]
+    sites = ordered(data)
     fig, ax = plt.subplots(figsize=(6.8, 3.6))
     for s in sites:
         cp = data[s]["closepass"]
