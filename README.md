@@ -35,6 +35,37 @@ With Docker (no Python needed): `docker compose run --rm test` runs the tests, a
 `docker compose --profile pipeline run --rm pipeline` runs the sample pipeline into `./results/sample`.
 Other targets: `make setup test lint data sample pipeline robustness docker-build docker-test`.
 
+## Results on the six sites
+
+These come from `python -m nearmiss.pipeline --all --with-robustness` and are tabulated by
+`scripts/results_tables.py`. Full tables are in [docs/VALIDATION.md](docs/VALIDATION.md).
+
+| Site | min | two-wheeler events/h (95% CI) | serious+moderate per 1,000 two-wheelers (95% CI) | rank | hotspot ranking stable under | split-half ρ |
+|---|---|---|---|---|---|---|
+| DEL2 | 63 | 41,431 (35,148–48,454) | 8,782 (7,299–10,325) | 1 | 9 of 10 variants | 0.95 |
+| DEL3 | 63 | 9,338 (8,611–10,239) | 1,614 (1,493–1,739) | 2 | 10 of 10 | 0.88 |
+| DEL4 | 67 | 2,875 (2,569–3,245) | 1,193 (1,056–1,361) | 3–6 tied | 10 of 10 | 0.76 |
+| NDA_2 | 41 | 3,830 (3,288–4,310) | 1,183 (998–1,391) | 3–6 tied | 10 of 10 | 0.68 |
+| NDA_1 | 41 | 3,886 (3,414–4,428) | 938 (811–1,077) | 3–6 tied | 10 of 10 | 0.73 |
+| DEL5 | 67 | 2,576 (2,189–2,970) | 897 (785–1,012) | 3–6 tied | 10 of 10 | 0.74 |
+
+- **What holds:**
+  - DEL2 and DEL3 are separable from the rest and from each other.
+  - DEL4, NDA_2, NDA_1 and DEL5 form one chain of overlapping CIs. Treat them as tied.
+  - Hotspot rankings survive 59 of 60 site × assumption variants, and every baseline top-3 cell stays
+    in the top-10 under every variant.
+- **What does not hold:**
+  - Absolute counts. Serious events range from 0.42× to 2.96× baseline across variants.
+  - DEL2's magnitude. It is 38% footprint-overlap events from packed queues, though it stays rank 1
+    without them.
+  - An exact top-10 order from about 40–60 min of video.
+
+![site ranking](docs/figures/site_ranking.png)
+![sensitivity](docs/figures/sensitivity.png)
+
+More figures (per-site hotspot maps, road profiles, minutes-needed, pass clearance) are in
+[docs/figures/](docs/figures/). They are drawn only from the JSON by `scripts/make_figures.py`.
+
 ## Outputs (the interface for the API and dashboard)
 
 `results/<site>/` holds `site`, `conflicts`, `hotspots`, `tracks`, `closepass`, `sensitivity`,
