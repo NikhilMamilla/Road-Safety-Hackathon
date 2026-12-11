@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://nearmiss.local/schema/counterfactual.schema.json",
  "title": "counterfactual",
- "description": "STRETCH: speed-cap counterfactual. A model-based first-order estimate, not an observed effect.",
+ "description": "Speed-cap counterfactual. A model-based first-order estimate, not an observed effect. 1.1.0 adds the optional top-hotspot fields (top_hotspot ... statement); the 1.0.0 fields are unchanged and hold the primary scenario (cap 60% of p85, footprint scale 1.0).",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -17,7 +17,10 @@
  ],
  "properties": {
   "schema_version": {
-   "const": "1.0.0"
+   "enum": [
+    "1.0.0",
+    "1.1.0"
+   ]
   },
   "site": {
    "type": "string"
@@ -88,6 +91,166 @@
    }
   },
   "assumptions": {
+   "type": "string"
+  },
+  "top_hotspot": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ix",
+    "iy",
+    "x_min",
+    "x_max",
+    "y_min",
+    "y_max"
+   ],
+   "properties": {
+    "ix": {
+     "type": "integer"
+    },
+    "iy": {
+     "type": "integer"
+    },
+    "x_min": {
+     "type": "number"
+    },
+    "x_max": {
+     "type": "number"
+    },
+    "y_min": {
+     "type": "number"
+    },
+    "y_max": {
+     "type": "number"
+    }
+   }
+  },
+  "cap_definition": {
+   "type": "string"
+  },
+  "speed_p85_kmh": {
+   "type": "number"
+  },
+  "n_speed_samples": {
+   "type": "integer"
+  },
+  "zone_pad_m": {
+   "type": "number"
+  },
+  "subset_radius_m": {
+   "type": "number"
+  },
+  "n_tracks_simulated": {
+   "type": "integer"
+  },
+  "subset_check": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "full_run_in_cell",
+    "subset_in_cell",
+    "match"
+   ],
+   "properties": {
+    "full_run_in_cell": {
+     "type": "integer"
+    },
+    "subset_in_cell": {
+     "type": "integer"
+    },
+    "match": {
+     "type": "boolean"
+    }
+   }
+  },
+  "ci_method": {
+   "type": "string"
+  },
+  "scenarios": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "footprint_scale",
+     "cap_fraction",
+     "cap_kmh",
+     "n_tracks_slowed",
+     "observed_in_cell",
+     "counterfactual_in_cell",
+     "change_in_cell",
+     "change_in_cell_ci95",
+     "pct_change_in_cell",
+     "observed_in_zone",
+     "counterfactual_in_zone",
+     "change_in_zone",
+     "change_in_zone_ci95",
+     "observed_subset",
+     "counterfactual_subset"
+    ],
+    "properties": {
+     "footprint_scale": {
+      "type": "number"
+     },
+     "cap_fraction": {
+      "type": "number"
+     },
+     "cap_kmh": {
+      "type": "number"
+     },
+     "n_tracks_slowed": {
+      "type": "integer"
+     },
+     "observed_in_cell": {
+      "type": "integer"
+     },
+     "counterfactual_in_cell": {
+      "type": "integer"
+     },
+     "change_in_cell": {
+      "type": "integer"
+     },
+     "change_in_cell_ci95": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "pct_change_in_cell": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "observed_in_zone": {
+      "type": "integer"
+     },
+     "counterfactual_in_zone": {
+      "type": "integer"
+     },
+     "change_in_zone": {
+      "type": "integer"
+     },
+     "change_in_zone_ci95": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "observed_subset": {
+      "type": "integer"
+     },
+     "counterfactual_subset": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "statement": {
    "type": "string"
   }
  }
