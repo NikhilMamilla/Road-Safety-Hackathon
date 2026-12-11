@@ -15,6 +15,16 @@ from pathlib import Path
 from nearmiss.io import _norm_header, _sniff, load_tracks
 
 
+def _peak_mb() -> float:
+    try:
+        import psutil
+
+        info = psutil.Process().memory_info()
+        return getattr(info, "peak_wset", info.rss) / 1e6
+    except ImportError:
+        return float("nan")
+
+
 def check(site: str, root: Path = Path("data/raw")) -> dict:
     csv = next(p for p in sorted((root / site).glob("*.csv")))
     sep, _ = _sniff(csv)
@@ -33,6 +43,7 @@ def check(site: str, root: Path = Path("data/raw")) -> dict:
         "counts_per_vtype": meta["counts_per_vtype"], "load_seconds": round(time.perf_counter() - t0, 1),
         "id_switch_pairs": meta["quality"]["id_switches"]["n_suspected_pairs"],
         "teleports": meta["quality"]["teleports"]["n_events"],
+        "peak_memory_mb": round(_peak_mb()),
     }
 
 
