@@ -1,0 +1,94 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://nearmiss.local/schema/counterfactual.schema.json",
+ "title": "counterfactual",
+ "description": "STRETCH: speed-cap counterfactual. A model-based first-order estimate, not an observed effect.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "site",
+  "label",
+  "zone",
+  "cap_kmh",
+  "n_tracks_slowed",
+  "serious_moderate_tw",
+  "assumptions"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "site": {
+   "type": "string"
+  },
+  "label": {
+   "const": "model-based first-order estimate, not an observed effect"
+  },
+  "zone": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "x_min",
+    "x_max",
+    "y_min",
+    "y_max"
+   ],
+   "properties": {
+    "x_min": {
+     "type": "number"
+    },
+    "x_max": {
+     "type": "number"
+    },
+    "y_min": {
+     "type": "number"
+    },
+    "y_max": {
+     "type": "number"
+    }
+   }
+  },
+  "cap_kmh": {
+   "type": "number"
+  },
+  "n_tracks_slowed": {
+   "type": "integer"
+  },
+  "serious_moderate_tw": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "observed_all",
+    "counterfactual_all",
+    "change_all",
+    "observed_in_zone",
+    "counterfactual_in_zone",
+    "change_in_zone"
+   ],
+   "properties": {
+    "observed_all": {
+     "type": "integer"
+    },
+    "counterfactual_all": {
+     "type": "integer"
+    },
+    "change_all": {
+     "type": "integer"
+    },
+    "observed_in_zone": {
+     "type": "integer"
+    },
+    "counterfactual_in_zone": {
+     "type": "integer"
+    },
+    "change_in_zone": {
+     "type": "integer"
+    }
+   }
+  },
+  "assumptions": {
+   "type": "string"
+  }
+ }
+}

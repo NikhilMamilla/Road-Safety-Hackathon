@@ -33,7 +33,7 @@ def run_dir(tmp_path_factory):
 def test_every_schema_is_valid_and_has_a_producer():
     for name in SCHEMAS:
         jsonschema.Draft202012Validator.check_schema(X.schema(name))
-    assert set(SCHEMAS) == {*X.SITE_FILES, "sites", "manifest"}
+    assert set(SCHEMAS) == {*X.SITE_FILES, "sites", "manifest", "counterfactual"}
 
 
 def test_ci_mode_runs_within_budget(run_dir):
