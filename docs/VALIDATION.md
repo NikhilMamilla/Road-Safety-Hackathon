@@ -147,6 +147,58 @@ the baseline top-3 cells all stay inside the variant's top-10. Figure: [figures/
 | ttc_thresholds_x0.8 | 2,638 | 449 | 438 | 0.96 | 0.99 | 0.9 | 3/3 | 3/3 | yes |
 | ttc_thresholds_x1.2 | 2,638 | 565 | 451 | 0.99 | 1.00 | 1.0 | 3/3 | 3/3 | yes |
 
+### Two-wheeler width only
+
+The footprint-scale variants above scale every class at once. This sweep scales **only the
+two-wheeler width**, to 0.6, 0.7, 0.8, 0.9 and 1.0 of the class default; every other class stays at
+its default. Detection re-runs on the full recording of each site. The run is
+`python scripts/tw_width_sweep.py`, which writes `results/tw_width_sweep.json`. Stability uses the
+same thresholds as above. We do **not** claim that any of these widths is the correct size: this
+data cannot measure that.
+
+| Site | width factor | events | serious | moderate | serious+moderate per 1,000 2W | Kendall τ | top-10 overlap | top-3 in top-10 | stable | site rank |
+|---|---|---|---|---|---|---|---|---|---|---|
+| DEL5 | 0.6 | 2,581 | 285 | 461 | 676 | 0.83 | 0.9 | 3/3 | yes | 6 |
+| DEL5 | 0.7 | 2,690 | 324 | 479 | 728 | 0.86 | 0.9 | 3/3 | yes | 6 |
+| DEL5 | 0.8 | 2,746 | 367 | 500 | 786 | 0.88 | 0.9 | 3/3 | yes | 6 |
+| DEL5 | 0.9 | 2,809 | 418 | 503 | 835 | 0.91 | 0.9 | 3/3 | yes | 6 |
+| DEL5 | 1.0 | 2,871 | 479 | 510 | 897 | 1.00 | 1.0 | 3/3 | yes | 6 |
+| NDA_1 | 0.6 | 2,479 | 362 | 521 | 818 | 0.91 | 1.0 | 3/3 | yes | 5 |
+| NDA_1 | 0.7 | 2,537 | 377 | 532 | 842 | 0.91 | 0.9 | 3/3 | yes | 5 |
+| NDA_1 | 0.8 | 2,579 | 395 | 551 | 876 | 0.93 | 0.9 | 3/3 | yes | 5 |
+| NDA_1 | 0.9 | 2,615 | 411 | 557 | 896 | 0.96 | 0.9 | 3/3 | yes | 5 |
+| NDA_1 | 1.0 | 2,677 | 444 | 569 | 938 | 1.00 | 1.0 | 3/3 | yes | 5 |
+| NDA_2 | 0.6 | 2,426 | 418 | 468 | 1,034 | 0.86 | 0.8 | 3/3 | yes | 3 |
+| NDA_2 | 0.7 | 2,479 | 436 | 479 | 1,068 | 0.89 | 0.8 | 3/3 | yes | 3 |
+| NDA_2 | 0.8 | 2,520 | 456 | 486 | 1,099 | 0.90 | 0.9 | 3/3 | yes | 3 |
+| NDA_2 | 0.9 | 2,577 | 476 | 495 | 1,133 | 0.93 | 1.0 | 3/3 | yes | 3 |
+| NDA_2 | 1.0 | 2,638 | 506 | 508 | 1,183 | 1.00 | 1.0 | 3/3 | yes | 4 |
+| DEL4 | 0.6 | 2,888 | 378 | 670 | 905 | 0.83 | 0.9 | 3/3 | yes | 4 |
+| DEL4 | 0.7 | 2,941 | 421 | 692 | 961 | 0.85 | 0.9 | 3/3 | yes | 4 |
+| DEL4 | 0.8 | 3,011 | 483 | 709 | 1,029 | 0.86 | 0.9 | 3/3 | yes | 4 |
+| DEL4 | 0.9 | 3,097 | 566 | 720 | 1,111 | 0.90 | 0.9 | 3/3 | yes | 4 |
+| DEL4 | 1.0 | 3,204 | 644 | 738 | 1,193 | 1.00 | 1.0 | 3/3 | yes | 3 |
+| DEL3 | 0.6 | 8,448 | 1,368 | 1,969 | 1,267 | 0.88 | 1.0 | 3/3 | yes | 2 |
+| DEL3 | 0.7 | 8,809 | 1,515 | 2,051 | 1,354 | 0.89 | 1.0 | 3/3 | yes | 2 |
+| DEL3 | 0.8 | 9,170 | 1,654 | 2,119 | 1,432 | 0.90 | 1.0 | 3/3 | yes | 2 |
+| DEL3 | 0.9 | 9,490 | 1,800 | 2,186 | 1,513 | 0.93 | 1.0 | 3/3 | yes | 2 |
+| DEL3 | 1.0 | 9,830 | 1,966 | 2,286 | 1,614 | 1.00 | 1.0 | 3/3 | yes | 2 |
+| DEL2 | 0.6 | 41,501 | 14,011 | 10,205 | 7,786 | 0.96 | 0.9 | 3/3 | yes | 1 |
+| DEL2 | 0.7 | 42,060 | 14,624 | 10,331 | 8,024 | 0.97 | 1.0 | 3/3 | yes | 1 |
+| DEL2 | 0.8 | 42,616 | 15,362 | 10,333 | 8,262 | 0.97 | 1.0 | 3/3 | yes | 1 |
+| DEL2 | 0.9 | 43,155 | 16,033 | 10,499 | 8,531 | 0.98 | 1.0 | 3/3 | yes | 1 |
+| DEL2 | 1.0 | 43,612 | 16,732 | 10,579 | 8,782 | 1.00 | 1.0 | 3/3 | yes | 1 |
+
+**Reading.**
+- **Counts.** Narrower two-wheelers mean fewer conflicts, mostly fewer serious ones. At 0.6 width the
+  serious count is 59–84% of the default, and the score is 75–89% of the default.
+- **Which sites are sensitive.** DEL5 (score at 75%) and DEL4 (76%) depend on the assumed width the
+  most. DEL2 (89%) depends on it the least.
+- **Hotspot ranking.** It is stable in all 24 non-baseline runs: τ 0.83–0.98, top-10 overlap 0.8–1.0,
+  and the baseline top 3 always inside the top 10.
+- **Site ranking.** It is unchanged except for one swap. DEL4 and NDA_2 trade places 3 and 4 at every
+  width below 1.0, and that pair was already statistically tied. DEL2 and DEL3 stay first and second.
+
 ## (c) Reliability
 
 Each site is a single recording. We resampled it in 60 s blocks: a block bootstrap (500 resamples) for

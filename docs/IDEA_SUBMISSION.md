@@ -117,8 +117,10 @@ rate is an assumption this project does not test.
 - **Site ranking.** DEL2 and DEL3 are separable from the other four sites. Those four are statistically
   tied. DEL2's magnitude is inflated by box overlap: 38% of its score comes from footprint-overlap
   events.
-- **Two-wheeler width.** The width-only sweep is in [VALIDATION.md](VALIDATION.md). No value is
-  claimed as the correct size.
+- **Two-wheeler width.** Shrinking only the two-wheeler width to 0.6 of the default lowers the score to
+  75–89% of its default value. The hotspot ranking stays stable (τ ≥ 0.83, top 3 always in the
+  top 10). The site order does not change, apart from one swap between two sites that were already
+  tied. No width is claimed as the correct size.
 - **Manual check.** A model-assisted first pass labelled 22 of 50 sampled events as conflicts, 23 as
   not, and 5 as unsure. This is **not** independent ground truth. The human labels are pending.
 - **Speed-cap counterfactual.** See [COUNTERFACTUAL.md](COUNTERFACTUAL.md). It is a model-based
