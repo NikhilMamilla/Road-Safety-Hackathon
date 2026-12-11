@@ -156,10 +156,13 @@ def build() -> None:
     mins_s = num("Recording length range", f"{min(durations):.0f}–{max(durations):.0f} min", "results/sites.json → duration_s")
     tw_s = num("Two-wheeler tracks", f"{sum(s['n_two_wheelers'] for s in sites.values()):,}", "results/sites.json → n_two_wheelers (sum)")
 
-    brief = "MoRTH, Road Accidents in India 2024, highlights (PDF pages 28–29)"
-    morth = {k: num(k, v, brief) for k, v in {
-        "Two-wheeler share of deaths": "46.2%", "Deaths": "1,77,175", "Crashes": "4,87,707", "Deaths per day": "about 485",
-        "Pedestrian share of deaths": "20.6%", "Rural share of crashes": "62.4%", "Rural share of deaths": "70.8%",
+    report = "MoRTH, Road Accidents in India 2024"
+    hl = f"{report}, Highlights, PDF pages 28–29"
+    rural = f"{report}, §7.2, PDF page 138"
+    morth = {k: num(k, v, src) for k, (v, src) in {
+        "Two-wheeler share of deaths": ("46.2%", hl), "Deaths": ("1,77,175", hl), "Crashes": ("4,87,707", hl),
+        "Deaths per day": ("about 485", f"{report}, §1.3, PDF page 34"), "Pedestrian share of deaths": ("20.6%", hl),
+        "Rural share of crashes": ("62.4%", rural), "Rural share of deaths": ("70.8%", f"{report}, Highlights, PDF page 30; also §7.2, PDF page 138"),
     }.items()}
     runtime = num("Conflict detection run time, DEL5", "72 s", "docs/METRICS.md §2 (8-core laptop, 6.3 GB RAM)")
     memory = num("Peak memory, DEL5", "393 MB", "docs/METRICS.md §2")
@@ -187,7 +190,7 @@ def build() -> None:
 
     # 2 problem: split screen, oversized statistic and ruled data table
     s = page(prs, 2, "Problem", "Riders are the largest share of road deaths", "MoRTH, Road Accidents in India 2024",
-             f"{morth['Two-wheeler share of deaths']} of deaths are two-wheeler riders; {morth['Deaths']} deaths in {morth['Crashes']} crashes. Source: {brief}.")
+             f"{morth['Two-wheeler share of deaths']} of deaths are two-wheeler riders; {morth['Deaths']} deaths in {morth['Crashes']} crashes. Source: {report}.")
     text(s, L, 1.9, 6.5, 2.6, morth["Two-wheeler share of deaths"], 150, BOLD, ORANGE)
     text(s, L, 4.55, 5.6, 0.9, "of road-crash deaths in India in 2024 were two-wheeler riders", 17, BOLD)
     line(s, 7.15, 1.85, 7.15, 6.5)
@@ -398,7 +401,7 @@ def build() -> None:
     md = ["# Numbers on the slides", "", f"Written by `build_deck.py` on {date.today()}. Results generated {generated}.", "",
           "| Number | Value | Source file → path | Date |", "|---|---|---|---|"]
     md += [f"| {n} | {v} | {src.replace('|', '/')} | {'MoRTH 2024' if 'MoRTH' in src else generated} |" for n, v, src in numbers]
-    md += ["", "The MoRTH figures were checked against MoRTH, Road Accidents in India 2024, highlights section (PDF pages 28–29).",
+    md += ["", "The MoRTH figures were checked against MoRTH, Road Accidents in India 2024; the page for each figure is in the source column.",
            "Method constants on the slides (5 m cells, 0.1 s grid, 0.10 m noise) are from docs/METHODS.md.", ""]
     (HERE / "NUMBERS.md").write_text("\n".join(md), encoding="utf-8")
     print(f"deck.pptx: {len(prs.slides)} slides ({len(numbers)} numbers recorded)")

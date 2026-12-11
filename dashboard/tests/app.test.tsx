@@ -39,8 +39,10 @@ it('shows the site score exactly as the JSON has it, with replay and URL-synced 
 
 it('says robustness and counterfactual results honestly', async () => {
   open('/counterfactual')
-  expect(await screen.findByText(/No counterfactual run is included/, {}, { timeout: 5000 })).toBeTruthy()
-  expect(screen.getByText(/Model-based first-order estimate/)).toBeTruthy()
+  // with or without a counterfactual.json in the sample: the notice is always there,
+  // then either the empty state or the scenario table
+  expect((await screen.findAllByText(/Model-based first-order estimate, not an observed effect/, {}, { timeout: 5000 })).length).toBeGreaterThan(0)
+  await waitFor(() => expect(screen.queryByText(/No counterfactual run is included/) ?? screen.queryByText('Speed cap')).toBeTruthy(), { timeout: 5000 })
 })
 
 it('has a not-found state', async () => {
