@@ -157,7 +157,8 @@ def reliability(events: pd.DataFrame, tracks: pd.DataFrame, cfg: Config, grid: G
             "n_cells": int(elig.sum()),
             "spearman_mean": r_mean,
             "spearman_p5_p95": [float(np.percentile(rho, 5)), float(np.percentile(rho, 95))] if rho.size else None,
-            "spearman_brown_full_length": (2 * r_mean / (1 + r_mean)) if r_mean is not None and r_mean > -1 else None,
+            # only meaningful for a positive split-half correlation
+            "spearman_brown_full_length": (2 * r_mean / (1 + r_mean)) if r_mean is not None and r_mean > 0 else None,
             "top_k_overlap_mean": float(np.mean(overl)) if overl else None,
         },
         "minutes_needed": {
