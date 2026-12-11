@@ -17,13 +17,13 @@ data:           ## download all six sites from Zenodo into data/raw/ (about 840 
 	for s in DEL2 DEL3 DEL4 DEL5 NDA1 NDA2; do $(PY) scripts/download_data.py $$s; done
 
 sample:         ## pipeline on the committed NDA_1 excerpt -> data/sample/results
-	$(PY) -m nearmiss.pipeline --sample --with-robustness
+	$(PY) -m nearmiss.pipeline --sample --with-robustness --with-counterfactual
 
 pipeline:       ## one site (make pipeline SITE=NDA_1) -> results/
 	$(PY) -m nearmiss.pipeline --site $(SITE)
 
-robustness:     ## all six sites with the sensitivity suite (slow: about an hour or more)
-	$(PY) -m nearmiss.pipeline --all --with-robustness --keep-going
+robustness:     ## all six sites with the sensitivity suite and top-hotspot counterfactual (slow: hours)
+	$(PY) -m nearmiss.pipeline --all --with-robustness --with-counterfactual --keep-going
 
 docker-build:
 	docker compose build

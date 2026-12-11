@@ -21,6 +21,7 @@ from nearmiss import export as X
 from nearmiss.closepass import closepass_profile
 from nearmiss.config import Config, load_config
 from nearmiss.conflicts import _peak_memory_mb, detect_conflicts
+from nearmiss.counterfactual import top_hotspot_counterfactual
 from nearmiss.exposure import exposure
 from nearmiss.hotspots import hotspot_cells, longitudinal_profile
 from nearmiss.interventions import evaluate, load_rules, site_stats, speed_diff_ms
@@ -80,6 +81,7 @@ def run_site(
     rules: list[dict],
     with_robustness: bool = False,
     time_slice_s: float | None = None,
+    with_counterfactual: bool = False,
 ) -> dict:
     """Run every step for one site and write its JSON files. Returns its sites.json row."""
     tm = _Timer(site)
@@ -113,6 +115,10 @@ def run_site(
     else:
         sens, sens_runtime = X.not_run(site, "run with --with-robustness"), {}
 
+    if with_counterfactual:
+        cf = top_hotspot_counterfactual(tracks, events, cells, grid.cell, cfg, site)
+        tm("counterfactual")
+
     quality = X.quality_doc(site, tracks, cfg)
     row = X.site_row(site, exp, rel, quality)
     docs = {
@@ -132,6 +138,8 @@ def run_site(
             "triggered": triggered,
         },
     }
+    if with_counterfactual:
+        docs["counterfactual"] = cf
     sizes = {}
     for name, doc in docs.items():
         safe = X.clean(doc, 2 if name == "tracks" else 4)
@@ -170,7 +178,12 @@ def write_index(out_root: Path, cfg: Config, rules: list[dict], sample_note: str
     sites = X.sites_doc(rows)
     X.validate("sites", X.clean(sites))
     X.write_json(out_root / "sites.json", sites)
-    files = {r["site"]: [f"{r['site']}/{n}.json" for n in X.SITE_FILES] for r in rows}
+    optional = ("counterfactual",)  # written only with --with-counterfactual
+    files = {
+        r["site"]: [f"{r['site']}/{n}.json" for n in X.SITE_FILES]
+        + [f"{r['site']}/{n}.json" for n in optional if (out_root / r["site"] / f"{n}.json").exists()]
+        for r in rows
+    }
     man = X.manifest_doc([r["site"] for r in rows], X.config_hash(cfg, rules), files, sample_note)
     X.validate("manifest", X.clean(man))
     X.write_json(out_root / "manifest.json", man)
@@ -184,6 +197,11 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--all", action="store_true", help="all six sites")
     g.add_argument("--sample", action="store_true", help="the committed NDA_1 excerpt -> data/sample/results")
     ap.add_argument("--with-robustness", action="store_true", help="also run the sensitivity suite (slow)")
+    ap.add_argument(
+        "--with-counterfactual",
+        action="store_true",
+        help="also run the speed-cap counterfactual on the top hotspot (model-based first-order estimate; slow)",
+    )
     ap.add_argument("--time-slice-s", type=float, default=None, help="sensitivity on the first N s only (fast CI)")
     ap.add_argument("--data-root", type=Path, default=ROOT / "data" / "raw")
     ap.add_argument(
@@ -203,7 +221,9 @@ def main(argv: list[str] | None = None) -> int:
     failed = {}
     for s in sites:
         try:
-            run_site(s, cfg, out, args.data_root, rules, args.with_robustness, args.time_slice_s)
+            run_site(
+                s, cfg, out, args.data_root, rules, args.with_robustness, args.time_slice_s, args.with_counterfactual
+            )
         except (PipelineError, MemoryError, ValueError, KeyError) as e:
             msg = f"{type(e).__name__}: {e}"
             if isinstance(e, MemoryError):
