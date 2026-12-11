@@ -120,6 +120,7 @@ def cmd_list() -> int:
         files = wanted_files(rec, only, everything=False)
         desc = ", ".join(f"{f['key']} ({int(f['size']) / 1e6:.1f} MB)" for f in files)
         print(f"{site:5s} record {rec_id}  {desc}")
+        print(f"      cite as: {html.unescape(re.sub(r'<[^>]+>', '', citation(rec)))}")
     return 0
 
 

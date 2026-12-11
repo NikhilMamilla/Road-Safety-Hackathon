@@ -62,9 +62,9 @@ CONFLICT_FIELDS = [
 ]
 DATA_LICENCE = "CC BY 4.0"
 DATA_CITATION = (
-    "Ali, Y., Rao, K. R., Bhaskar, A., Chatterjee, N. Microscopic vehicle trajectories from heterogeneous, "
-    "area-based traffic (Delhi/NCR and Noida UAV recordings). Zenodo, CC BY 4.0. Paper: arXiv:2512.11898. "
-    "Exact record DOIs: docs/DATA.md."
+    "Ali, Y., Rao, K. R., Bhaskar, A., Chatterjee, N. Microscopic Vehicle Trajectories from Heterogeneous and "
+    "Area-Based Traffic. Zenodo (records 17745348, 17845856, 17948345, 19699751, 19699810), CC BY 4.0. "
+    "Paper: arXiv:2512.11898. Derived outputs; exact DOIs: docs/DATA.md."
 )
 RISK_SCORE_DEFINITION = (
     "risk_score = serious + moderate events involving a two-wheeler per 1,000 two-wheeler tracks, "

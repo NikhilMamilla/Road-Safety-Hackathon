@@ -17,10 +17,13 @@ All six files were downloaded and loaded with the unchanged Part 1 loader (`scri
 
 ### How to cite the data (use this block in the app, the slides and any report)
 
-> Ali, Y., Rao, K. R., Bhaskar, A., & Chatterjee, N. Microscopic vehicle trajectory datasets for sites
-> DEL2, DEL3, DEL4, DEL5, NDA_1 and NDA_2 (Delhi/NCR and Noida, UAV recordings). Zenodo, records
-> 17745348, 17845856, 17948345, 19699751 and 19699810. Licence: CC BY 4.0. Associated paper:
-> arXiv:2512.11898.
+> Ali, Yawar; Rao, K Ramachandra; Bhaskar, Ashish; Chatterjee, Niladri. *Microscopic Vehicle
+> Trajectories from Heterogeneous and Area-Based Traffic.* Zenodo, records 17745348 (DEL2), 17845856
+> (DEL3), 17948345 (DEL4), 19699751 (DEL5), 19699810 (NDA_1, NDA_2), each with DOI
+> 10.5281/zenodo.<record>. Licence: CC BY 4.0. Associated paper: arXiv:2512.11898.
+
+Title, authors and DOIs were checked against the Zenodo API with `--list` for DEL3 and DEL4; the record
+years shown there were 2025. Before printing a year, confirm it for each record.
 
 - **Licence:** CC BY 4.0. Reuse and redistribution are allowed with attribution.
 - **Changes:** the data are processed by this project (resampled, filtered, conflicts derived), so every
