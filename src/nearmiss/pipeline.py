@@ -30,7 +30,8 @@ from nearmiss.sensitivity import sensitivity
 
 log = logging.getLogger("nearmiss.pipeline")
 ROOT = Path(__file__).resolve().parents[2]
-SITES = {"DEL2": "DEL2", "DEL3": "DEL3", "DEL4": "DEL4", "DEL5": "DEL5", "NDA_1": "NDA1", "NDA_2": "NDA2"}
+# site -> data/raw sub-folder; --all runs them in this order (smallest first)
+SITES = {"DEL5": "DEL5", "NDA_1": "NDA1", "NDA_2": "NDA2", "DEL4": "DEL4", "DEL3": "DEL3", "DEL2": "DEL2"}
 SAMPLE_SITE = "NDA_1_sample"
 SAMPLE_CSV = ROOT / "data" / "sample" / "NDA_1_first120s.csv"
 SAMPLE_NOTE = (
