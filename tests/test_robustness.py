@@ -125,3 +125,26 @@ def test_split_half_detects_a_strong_structure(cfg):
     r = reliability(events_table(rows), tr, c, Grid.from_tracks(tr, 5.0))
     assert r["split_half"]["spearman_mean"] > 0.8
     assert r["split_half"]["spearman_brown_full_length"] > r["split_half"]["spearman_mean"]
+
+
+def test_tw_width_scales_only_two_wheelers_known_clearance(cfg):
+    moto = cv(1, "two_wheeler", 0, 1.5, 10, 0, 0, 3, w=0.6, l=2.0)
+    car = cv(2, "car", 3, 0, 10, 0, 0, 3, w=1.8, l=4.5)
+    tr = tidy(moto, car)
+    scaled = S.scale_tw_width(tr, 0.5)
+    assert set(scaled.loc[scaled.vtype == "two_wheeler", "w"]) == {0.3}
+    assert set(scaled.loc[scaled.vtype == "car", "w"]) == {1.8}
+    v = S.tw_width_variants([0.5, 1.0])
+    assert [x.name for x in v] == ["baseline", "tw_width_0.5"]
+    base = S.run_variant(tr, cfg, v[0], None, 0)
+    half = S.run_variant(tr, cfg, v[1], None, 0)
+    # edge clearance 1.5 - 0.9 - 0.3 = 0.3 m at the default width; 1.5 - 0.9 - 0.15 = 0.45 m at half width
+    assert base.lateral_clearance_min_m.iloc[0] == pytest.approx(0.3, abs=1e-6)
+    assert half.lateral_clearance_min_m.iloc[0] == pytest.approx(0.45, abs=1e-6)
+
+
+def test_sensitivity_accepts_a_custom_variant_list(cfg, tmp_path):
+    small = cfg.with_overrides({"sensitivity": {"min_cell_events": 1, "top_k": 3}})
+    out = S.sensitivity(scene(), small, cache_dir=tmp_path, variant_list=S.tw_width_variants([0.6, 1.4]))
+    assert [r["variant"] for r in out["variants"]] == ["baseline", "tw_width_0.6", "tw_width_1.4"]
+    assert all(r["kind"] in ("baseline", "tw_width") for r in out["variants"])

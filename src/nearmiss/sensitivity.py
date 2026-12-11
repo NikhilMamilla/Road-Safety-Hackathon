@@ -34,11 +34,12 @@ LEVELS = ("serious", "moderate", "minor")
 @dataclass(frozen=True)
 class Variant:
     name: str
-    kind: str  # baseline | footprint_scale | smoothing | noise | ttc_threshold
+    kind: str  # baseline | footprint_scale | smoothing | noise | ttc_threshold | tw_width
     value: float
     overrides: dict = field(default_factory=dict)
     noise_sigma: float = 0.0
     ttc_factor: float = 1.0
+    tw_width: float = 1.0  # multiplies the width of two-wheelers only; other classes keep their default
 
 
 def variants(cfg: Config) -> list[Variant]:
@@ -57,6 +58,21 @@ def variants(cfg: Config) -> list[Variant]:
     ]
     out += [Variant(f"noise_{s:g}m", "noise", s, noise_sigma=s) for s in sc.noise_sigma_m]
     out += [Variant(f"ttc_thresholds_x{f:g}", "ttc_threshold", f, ttc_factor=f) for f in sc.ttc_threshold_factors]
+    return out
+
+
+def tw_width_variants(factors) -> list[Variant]:
+    """Baseline plus one variant per two-wheeler width factor (not part of the default suite)."""
+    return [Variant("baseline", "baseline", 1.0)] + [
+        Variant(f"tw_width_{f:g}", "tw_width", f, tw_width=f) for f in factors if f != 1.0
+    ]
+
+
+def scale_tw_width(tracks: pd.DataFrame, factor: float) -> pd.DataFrame:
+    out = tracks.copy()
+    tw = out["vtype"].to_numpy() == "two_wheeler"
+    out.loc[tw, "w"] = out.loc[tw, "w"] * factor
+    out.attrs = tracks.attrs
     return out
 
 
@@ -97,6 +113,7 @@ def run_variant(tracks: pd.DataFrame, cfg: Config, v: Variant, baseline: pd.Data
         return reclassify(baseline, cfg, v.ttc_factor)
     vcfg = cfg.with_overrides({"pairs": {"all_pairs": False}, **v.overrides})
     tr = add_noise(tracks, v.noise_sigma, seed) if v.noise_sigma else tracks
+    tr = scale_tw_width(tr, v.tw_width) if v.tw_width != 1.0 else tr
     ev = detect_conflicts(tr, vcfg)
     return ev[ev["involves_two_wheeler"].to_numpy(bool)].reset_index(drop=True)
 
@@ -133,8 +150,11 @@ def sensitivity(
     time_slice_s: float | None = None,
     cache_dir: Path | None = None,
     only: list[str] | None = None,
+    variant_list: list[Variant] | None = None,
 ) -> dict:
     """Run every variant (or those named in `only`) and compare it with the baseline. JSON-ready dict.
+
+    `variant_list` replaces the default suite (it must start with the baseline), e.g. tw_width_variants().
 
     `baseline_events`: headline events of the unchanged config on these same tracks (re-computed if None or
     if a time slice is set). The hotspot grid is built from the (sliced) tracks so all variants share it.
@@ -154,7 +174,7 @@ def sensitivity(
                 f.unlink()
             meta.write_text(json.dumps(key))
 
-    vs = variants(cfg)
+    vs = variant_list or variants(cfg)
     runs: dict[str, pd.DataFrame] = {}
     timing: dict[str, float] = {}
     for i, v in enumerate(vs):
