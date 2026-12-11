@@ -175,7 +175,7 @@ def reliability(events: pd.DataFrame, tracks: pd.DataFrame, cfg: Config, grid: G
                     else f"The target agreement ({rc.target_overlap:.0%} of the top-{rc.top_k}) was NOT reached within "
                     "that length; a longer recording would be needed and how much longer cannot be measured here."
                 )
-                + " Sites are single 41-66 min recordings of unknown time of day: no day-to-day or peak/off-peak "
+                + " Each site is one recording of unknown time of day: no day-to-day or peak/off-peak "
                 "variation is captured."
             ),
         },
