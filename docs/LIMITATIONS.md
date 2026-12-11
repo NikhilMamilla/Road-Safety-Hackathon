@@ -11,7 +11,10 @@ These limits apply to every number the engine produces. The dashboard should lin
    used. Fitting the boxes to those columns would be circular. Gaps, TTC and lateral clearance are
    measured between these boxes. Serious counts change by a factor of about 2-4 for ±20% box size
    (METRICS.md §6). **Absolute counts are therefore never a headline;** comparisons and rankings under
-   identical assumptions are.
+   identical assumptions are. In packed queues the default boxes overlap: the gap and TTC are then 0, and
+   the event counts as serious. This makes up 38% of DEL2's serious+moderate two-wheeler events, against
+   4-25% at the other sites. DEL2 stays rank 1 without these events (VALIDATION.md, footprint-overlap
+   check), but its magnitude is inflated.
 3. **Short, single recordings.** Each site is one recording of 41-67 minutes: NDA about 41 min, DEL2/DEL3
    about 63 min, DEL4/DEL5 about 67 min. The time of day is unknown and there are no repeat days, so no
    peak/off-peak or day-to-day variation is captured. Bootstrap intervals describe only the sampling
