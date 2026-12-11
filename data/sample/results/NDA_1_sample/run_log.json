@@ -2,30 +2,31 @@
  "site": "NDA_1_sample",
  "csv": "NDA_1_first120s.csv",
  "timings_s": {
-  "load+quality": 0.38,
-  "detect": 1.98,
+  "load+quality": 0.26,
+  "detect": 2.14,
   "exposure": 0.01,
-  "hotspots": 0.1,
+  "hotspots": 0.07,
   "closepass": 0.0,
   "interventions": 0.0,
-  "reliability": 0.35,
-  "sensitivity": 0.67,
-  "export": 2.08
+  "reliability": 0.25,
+  "sensitivity": 0.55,
+  "counterfactual": 14.3,
+  "export": 2.42
  },
  "sensitivity_runtime_s": {
   "baseline": 0.0,
-  "footprint_scale_0.8": 0.25,
-  "footprint_scale_0.9": 0.03,
-  "footprint_scale_1.1": 0.03,
-  "footprint_scale_1.2": 0.03,
-  "smoothing_x0.5": 0.03,
-  "smoothing_x1.5": 0.03,
-  "noise_0.05m": 0.03,
-  "noise_0.1m": 0.02,
-  "ttc_thresholds_x0.8": 0.03,
-  "ttc_thresholds_x1.2": 0.02
+  "footprint_scale_0.8": 0.24,
+  "footprint_scale_0.9": 0.01,
+  "footprint_scale_1.1": 0.01,
+  "footprint_scale_1.2": 0.01,
+  "smoothing_x0.5": 0.01,
+  "smoothing_x1.5": 0.01,
+  "noise_0.05m": 0.01,
+  "noise_0.1m": 0.01,
+  "ttc_thresholds_x0.8": 0.01,
+  "ttc_thresholds_x1.2": 0.01
  },
- "peak_memory_mb": 181.5347,
+ "peak_memory_mb": 190.8244,
  "file_bytes": {
   "site.json": 677,
   "conflicts.json": 99140,
@@ -35,7 +36,8 @@
   "sensitivity.json": 7874,
   "reliability.json": 4275,
   "quality.json": 1023,
-  "interventions.json": 1291
+  "interventions.json": 1291,
+  "counterfactual.json": 6146
  },
  "detection_summary": {
   "pairs": {
