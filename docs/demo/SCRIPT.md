@@ -8,7 +8,7 @@ sentences marked *(cut first)*. Screen directions are in `SHOTLIST.md`.
 | Time | Narration |
 |---|---|
 | 0:00 | In India, one lakh seventy-seven thousand people died in road crashes in 2024. |
-| 0:07 | Forty-six percent of them were on two-wheelers. |
+| 0:07 | Forty-six percent of them were two-wheeler riders. |
 | 0:12 | Crash records tell us where people already died. We look for the near misses, before that. |
 
 ## Product working (0:20 – 1:30)
@@ -36,7 +36,7 @@ sentences marked *(cut first)*. Screen directions are in `SHOTLIST.md`.
 
 | Said | Source |
 |---|---|
-| 1,77,175 deaths; 46.2% two-wheeler occupants | MoRTH, Road Accidents in India 2024 |
+| 1,77,175 deaths; 46.2% two-wheeler riders | MoRTH, Road Accidents in India 2024 |
 | Two apart, four tied | `results/sites.json` → `site_ranking` |
 | Two riders, side by side, TTC 0.50 s, at 7:26 | DEL3 `conflicts.json`, the event the replay opens on |
 | 59 of 60 | DEL2…NDA_2 `sensitivity.json` → `variants[].ranking_stable` |

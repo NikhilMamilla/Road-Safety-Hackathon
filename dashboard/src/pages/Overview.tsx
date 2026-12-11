@@ -19,7 +19,7 @@ export default function Overview({ index }: { index: Index }) {
       <section>
         <h1>Find where two-wheeler conflicts concentrate, before a crash is recorded</h1>
         <div className="grid g3" style={{ marginTop: 28 }}>
-          <Stat accent value={MORTH.twoWheelerShareOfDeaths} caption="of road-crash deaths in India are two-wheeler occupants" source={MORTH.source} />
+          <Stat accent value={MORTH.twoWheelerShareOfDeaths} caption="of road-crash deaths in India are two-wheeler riders" source={MORTH.source} />
           <Stat value={MORTH.deaths} caption={`people killed in ${MORTH.crashes} crashes, ${MORTH.deathsPerDay} a day`} source={MORTH.source} />
           <p className="quote" style={{ alignSelf: 'center' }}>Crash records arrive after the harm. Near misses can be seen before it.</p>
         </div>

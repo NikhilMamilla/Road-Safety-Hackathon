@@ -1,4 +1,6 @@
-# Third-party software and assets (dashboard and deck)
+# Third-party software and assets
+
+## Dashboard and deck
 
 | Name | Version | Licence | Use |
 |---|---|---|---|

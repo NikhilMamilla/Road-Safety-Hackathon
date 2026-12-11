@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import App from '../src/app'
+import { CounterfactualSite } from '../src/pages/Actions'
 import { int } from '../src/format'
 
 beforeAll(() => {
@@ -45,4 +46,23 @@ it('says robustness and counterfactual results honestly', async () => {
 it('has a not-found state', async () => {
   open('/sites/NOPE')
   expect(await screen.findByText('No site called NOPE', {}, { timeout: 5000 })).toBeTruthy()
+})
+
+it('lays out counterfactual scenarios, marks clear intervals, rounds km/h and warns on a mismatch', () => {
+  // made-up values, for layout only
+  const scenario = (cap_fraction: number, footprint_scale: number, change: number, ci: [number, number]) => ({
+    cap_fraction, footprint_scale, cap_kmh: cap_fraction * 41.4, change_in_cell: change, change_in_cell_ci95: ci,
+    n_tracks_slowed: 1, observed_in_cell: 1, counterfactual_in_cell: 1, pct_change_in_cell: null, observed_in_zone: 1,
+    counterfactual_in_zone: 1, change_in_zone: 0, change_in_zone_ci95: [0, 0] as [number, number], observed_subset: 1, counterfactual_subset: 1,
+  })
+  render(<CounterfactualSite name="X" run={{
+    label: 'model-based', statement: 'Statement as written.', cap_definition: 'Cap definition.',
+    subset_check: { full_run_in_cell: 5, subset_in_cell: 4, match: false },
+    scenarios: [scenario(0.8, 1, 3, [1, 5]), scenario(0.4, 1, -2, [-6, 1])],
+  }} />)
+  expect(screen.getByText('+3 (+1 to +5) *')).toBeTruthy()
+  expect(screen.getByText('−2 (−6 to +1)')).toBeTruthy()
+  expect(screen.getByText('80% of p85 · 33 km/h')).toBeTruthy()
+  expect(screen.getByText('Statement as written.')).toBeTruthy()
+  expect(screen.getByRole('alert').textContent).toContain('4 against 5')
 })

@@ -105,3 +105,13 @@ describe('replay geometry (same known answers as the engine tests)', () => {
 it('every colour token pair meets its contrast floor', () => {
   expect(failures(readFileSync('src/styles.css', 'utf8'))).toEqual([])
 })
+
+// the 1.1.0 sample arrives with feat/validation-idea; skipped until it is there
+const cfSample = '../data/sample/results/NDA_1_sample/counterfactual.json'
+describe.runIf(existsSync(cfSample))('counterfactual sample', () => {
+  it('has every cap and box scale the page lays out', () => {
+    const c = JSON.parse(readFileSync(cfSample, 'utf8'))
+    expect(c.scenarios.length).toBeGreaterThan(0)
+    for (const s of c.scenarios) expect(s.change_in_cell_ci95).toHaveLength(2)
+  })
+})

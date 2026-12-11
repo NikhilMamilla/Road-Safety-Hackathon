@@ -87,7 +87,7 @@ export default function Method({ index }: { index: Index }) {
         <p>{DATA_CREDIT} Sample drone videos: Zenodo record 20276268, CC BY 4.0.</p>
         <p>Code: MIT. Fonts: Inter, Inter Tight, JetBrains Mono, Instrument Serif (SIL Open Font License).</p>
         <p className="tab small">Results generated {index.manifest.generated_at}, engine commit {index.manifest.git_commit.slice(0, 7)}, config {index.manifest.config_hash}.</p>
-        <p>Team: PLACEHOLDER (engine and integration) · PLACEHOLDER (API and video-to-trajectory) · PLACEHOLDER (dashboard and pitch).</p>
+        <p>Team: Kumar (engine and integration) · Sathwik (API, video-to-trajectory) · Mukundh (dashboard, video, deck).</p>
       </section>
     </>
   )

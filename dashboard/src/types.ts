@@ -51,6 +51,22 @@ export interface Cell {
 }
 export interface Segment { s_start_m: number; s_end_m: number; score: number; n_events: number; passes: number }
 export interface Histogram { counts: number[]; n_above_last_edge: number; n: number }
+export interface Scenario {
+  footprint_scale: number; cap_fraction: number; cap_kmh: number; n_tracks_slowed: number
+  observed_in_cell: number; counterfactual_in_cell: number; change_in_cell: number; change_in_cell_ci95: [number, number]
+  pct_change_in_cell: number | null; observed_in_zone: number; counterfactual_in_zone: number; change_in_zone: number
+  change_in_zone_ci95: [number, number]; observed_subset: number; counterfactual_subset: number
+}
+/** Schema 1.0.0 fields, plus the 1.1.0 additions as optional. */
+export interface Counterfactual {
+  label: string; assumptions?: string; cap_kmh?: number; n_tracks_slowed?: number
+  zone?: Record<string, number>; serious_moderate_tw?: Record<string, number>
+  top_hotspot?: { ix: number; iy: number; x_min: number; x_max: number; y_min: number; y_max: number }
+  cap_definition?: string; speed_p85_kmh?: number; n_speed_samples?: number; zone_pad_m?: number
+  subset_radius_m?: number; n_tracks_simulated?: number; ci_method?: string; statement?: string
+  subset_check?: { full_run_in_cell: number; subset_in_cell: number; match: boolean }
+  scenarios?: Scenario[]
+}
 export interface Meta {
   hotspots: { cell_m: number; x_range: [number, number]; y_range: [number, number]; cells: Cell[]; profile: Segment[] }
   closepass: {
@@ -67,10 +83,7 @@ export interface Meta {
     status_note: string
     triggered: { id: string; measure: string; rationale: string; reference: string; status: string; evidence: { metric: string; value: number; op: string; threshold: number }[]; location: { x_min?: number; y_min?: number } | null }[]
   }
-  counterfactual: null | {
-    label: string; cap_kmh: number; n_tracks_slowed: number; assumptions: string
-    zone: Record<string, number>; serious_moderate_tw: Record<string, number>
-  }
+  counterfactual: null | Counterfactual
   quality: { coverage_statement: string; heading_source: string; footprint_source: string }
 }
 export interface EventRow {

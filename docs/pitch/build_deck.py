@@ -156,7 +156,7 @@ def build() -> None:
     mins_s = num("Recording length range", f"{min(durations):.0f}–{max(durations):.0f} min", "results/sites.json → duration_s")
     tw_s = num("Two-wheeler tracks", f"{sum(s['n_two_wheelers'] for s in sites.values()):,}", "results/sites.json → n_two_wheelers (sum)")
 
-    brief = "docs/TEAM_BRIEF.md §2 (MoRTH, Road Accidents in India 2024)"
+    brief = "MoRTH, Road Accidents in India 2024, highlights (PDF pages 28–29)"
     morth = {k: num(k, v, brief) for k, v in {
         "Two-wheeler share of deaths": "46.2%", "Deaths": "1,77,175", "Crashes": "4,87,707", "Deaths per day": "about 485",
         "Pedestrian share of deaths": "20.6%", "Rural share of crashes": "62.4%", "Rural share of deaths": "70.8%",
@@ -179,17 +179,17 @@ def build() -> None:
     line(s, 7.2, 3.9, 7.2, 5.5, DARKRULE)
     text(s, 7.6, 3.9, 5.1, 1.5, "We rank where two-wheeler conflicts concentrate, before a crash is recorded, and show how far that ranking can be trusted.", 17, BODY, IVORY)
     line(s, L, 6.0, L + W, 6.0, DARKRULE)
-    for i, role in enumerate(["Lead, engine, integration", "API, video to trajectory", "Dashboard, video, deck"]):
+    for i, (name, role) in enumerate([("Kumar", "Engine and integration"), ("Sathwik", "API, video-to-trajectory"), ("Mukundh", "Dashboard, video, deck")]):
         x = L + i * 4.1
-        text(s, x, 6.2, 3.8, 0.3, "PLACEHOLDER name", 14, BOLD, IVORY)
+        text(s, x, 6.2, 3.8, 0.3, name, 14, BOLD, IVORY)
         text(s, x, 6.55, 3.8, 0.3, role, 12, BODY, ONDARK)
     s.notes_slide.notes_text_frame.text = "One line: rank places where two-wheeler conflicts concentrate, and show how far the ranking can be trusted. No crash-reduction claim."
 
     # 2 problem: split screen, oversized statistic and ruled data table
     s = page(prs, 2, "Problem", "Riders are the largest share of road deaths", "MoRTH, Road Accidents in India 2024",
-             f"{morth['Two-wheeler share of deaths']} of deaths are two-wheeler occupants; {morth['Deaths']} deaths in {morth['Crashes']} crashes. Source: {brief}.")
+             f"{morth['Two-wheeler share of deaths']} of deaths are two-wheeler riders; {morth['Deaths']} deaths in {morth['Crashes']} crashes. Source: {brief}.")
     text(s, L, 1.9, 6.5, 2.6, morth["Two-wheeler share of deaths"], 150, BOLD, ORANGE)
-    text(s, L, 4.55, 5.6, 0.9, "of road-crash deaths in India in 2024 were two-wheeler occupants", 17, BOLD)
+    text(s, L, 4.55, 5.6, 0.9, "of road-crash deaths in India in 2024 were two-wheeler riders", 17, BOLD)
     line(s, 7.15, 1.85, 7.15, 6.5)
     label(s, 7.5, 1.85, 5, "FIG. A — India, 2024")
     line(s, 7.5, 2.15, L + W, 2.15, CHARCOAL, 1.25)
@@ -362,13 +362,13 @@ def build() -> None:
 
     # 10 closing: case letters and a charcoal band
     s = page(prs, 10, "Team and roadmap", "Three people, one next step each", "docs/TEAM_BRIEF.md",
-             "Names are PLACEHOLDER. Close on the line in the band.")
-    people = [("A", "Engine and integration", "Next: hand-label events to measure precision."), ("B", "API and video to trajectory", "Next: test extraction from drone video."),
-              ("C", "Dashboard and pitch", "Next: pilot view for a road agency.")]
-    for i, (letter, role, nxt) in enumerate(people):
+             "Close on the line in the band.")
+    people = [("A", "Kumar", "Engine and integration", "Next: hand-label events to measure precision."), ("B", "Sathwik", "API, video-to-trajectory", "Next: test extraction from drone video."),
+              ("C", "Mukundh", "Dashboard, video, deck", "Next: pilot view for a road agency.")]
+    for i, (letter, name, role, nxt) in enumerate(people):
         x = L + i * 4.15
         text(s, x, 1.85, 1.5, 1.25, letter, 72, BOLD, CHARCOAL)
-        text(s, x, 3.15, 3.5, 0.35, "PLACEHOLDER name", 17, BOLD)
+        text(s, x, 3.15, 3.5, 0.35, name, 17, BOLD)
         text(s, x, 3.55, 3.5, 0.3, role, 13)
         text(s, x, 3.95, 3.5, 0.5, nxt, 12, BODY, GREY)
         if i:
@@ -398,7 +398,7 @@ def build() -> None:
     md = ["# Numbers on the slides", "", f"Written by `build_deck.py` on {date.today()}. Results generated {generated}.", "",
           "| Number | Value | Source file → path | Date |", "|---|---|---|---|"]
     md += [f"| {n} | {v} | {src.replace('|', '/')} | {'MoRTH 2024' if 'MoRTH' in src else generated} |" for n, v, src in numbers]
-    md += ["", "The MoRTH figures were taken from the team brief; check them against the published report before submitting.",
+    md += ["", "The MoRTH figures were checked against MoRTH, Road Accidents in India 2024, highlights section (PDF pages 28–29).",
            "Method constants on the slides (5 m cells, 0.1 s grid, 0.10 m noise) are from docs/METHODS.md.", ""]
     (HERE / "NUMBERS.md").write_text("\n".join(md), encoding="utf-8")
     print(f"deck.pptx: {len(prs.slides)} slides ({len(numbers)} numbers recorded)")
