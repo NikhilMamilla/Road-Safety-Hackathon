@@ -38,6 +38,38 @@ def _vertex_edge(p: np.ndarray, q: np.ndarray) -> np.ndarray:
     return np.linalg.norm(pts - (a + t[..., None] * ab), axis=-1).min(axis=(-2, -1))
 
 
+def nearest_points(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Nearest points of two rectangles (corner arrays (..., 4, 2)).
+
+    Returns (gap, pa, pb, overlap): gap is the minimum distance (0 if touching/overlapping),
+    pa on A and pb on B realise it. Where `overlap` is True pa and pb are not meaningful (NaN).
+    """
+    a, b = np.broadcast_arrays(a, b)
+    d1, va, eb = _vertex_edge_pts(a, b)  # vertex of A, closest point on B's boundary
+    d2, vb, ea = _vertex_edge_pts(b, a)  # vertex of B, closest point on A's boundary
+    swap = (d2 < d1)[..., None]
+    pa, pb = np.where(swap, ea, va), np.where(swap, vb, eb)
+    overlap = _overlap(a, b)
+    gap = np.where(overlap, 0.0, np.minimum(d1, d2))
+    pa, pb = np.where(overlap[..., None], np.nan, pa), np.where(overlap[..., None], np.nan, pb)
+    return gap, pa, pb, overlap
+
+
+def _vertex_edge_pts(p: np.ndarray, q: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Like _vertex_edge but also returns the realising vertex of p and the closest point on q's boundary."""
+    pts = p[..., :, None, :]
+    a = q[..., None, :, :]
+    ab = np.roll(q, -1, axis=-2)[..., None, :, :] - a
+    t = np.clip(((pts - a) * ab).sum(-1) / np.maximum((ab * ab).sum(-1), 1e-12), 0.0, 1.0)
+    closest = a + t[..., None] * ab  # (..., 4, 4, 2)
+    d = np.linalg.norm(pts - closest, axis=-1).reshape(*p.shape[:-2], 16)
+    k = d.argmin(-1)[..., None]
+    dmin = np.take_along_axis(d, k, -1)[..., 0]
+    vertex = np.take_along_axis(p, (k // 4)[..., None], axis=-2)[..., 0, :]
+    point = np.take_along_axis(closest.reshape(*p.shape[:-2], 16, 2), k[..., None], axis=-2)[..., 0, :]
+    return dmin, vertex, point
+
+
 def _overlap(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Separating-axis test: True where the convex quadrilaterals touch or intersect."""
     sep = np.zeros(a.shape[:-2], dtype=bool)
