@@ -1,16 +1,65 @@
-# nearmiss — two-wheeler near-miss analytics (Part 1: data foundation)
+# nearmiss: two-wheeler near-miss analytics
 
 Road Safety Hackathon 2027 (IIT Madras CoERS / RBG Labs), theme 2: protecting two-wheeler riders.
-Part 1 loads open UAV vehicle-trajectory data from Delhi/NCR and Noida into one clean, validated,
-0.1 s-resampled table. Part 2 computes surrogate safety measures (2-D TTC, PET, DRAC, two-wheeler
-lateral clearance) and turns them into one conflict event per pair encounter. Part 3 (analytics,
-pipeline) builds on the events table. **Nothing here is validated against crashes.**
+
+The engine works on open UAV trajectories from Delhi/NCR and Noida (six sites). It:
+- detects near-miss conflicts using 2-D TTC, PET, DRAC and two-wheeler lateral clearance;
+- normalises them by exposure;
+- maps hotspots and tests whether their ranking survives changed assumptions (sensitivity) and
+  resampling (reliability);
+- writes a frozen, schema-validated JSON contract for the API and dashboard.
+
+**Nothing here is validated against crashes.** Vehicle boxes are class defaults, so absolute counts are
+not a headline. The headline is the *ranking* of hotspots and sites, and how stable it is.
+
+## Quick start (clean clone to results in 5 commands, no data download)
+
+```bash
+git clone https://github.com/NikhilMamilla/Road-Safety-Hackathon.git
+cd Road-Safety-Hackathon
+pip install -e ".[dev,io,plots]"                      # Python 3.11+; a venv is recommended
+python -m nearmiss.pipeline --sample --out results/sample   # committed 120 s NDA_1 excerpt -> JSON
+pytest -q                                              # about 2 minutes; raw-data tests skip
+```
+
+The `--sample` run takes a few seconds and writes the full JSON contract to `results/sample/`. The same
+files are already committed in [data/sample/results/](data/sample/results/). Real sites:
+
+```bash
+python scripts/download_data.py DEL5                   # or NDA1 NDA2 DEL4 DEL3 DEL2 (28-495 MB)
+python -m nearmiss.pipeline --site DEL5                # -> results/DEL5/*.json, results/sites.json
+python -m nearmiss.pipeline --all --with-robustness --keep-going   # all six sites + sensitivity suite (slow)
+```
+
+With Docker (no Python needed): `docker compose run --rm test` runs the tests, and
+`docker compose --profile pipeline run --rm pipeline` runs the sample pipeline into `./results/sample`.
+Other targets: `make setup test lint data sample pipeline robustness docker-build docker-test`.
+
+## Outputs (the interface for the API and dashboard)
+
+`results/<site>/` holds `site`, `conflicts`, `hotspots`, `tracks`, `closepass`, `sensitivity`,
+`reliability`, `quality` and `interventions` (all `.json`). `results/` also holds `sites.json` and
+`manifest.json`. Every file is validated against [docs/schema/](docs/schema/), and
+[docs/SCHEMA.md](docs/SCHEMA.md) describes each field.
+
+## Documentation
+
+- [docs/SCHEMA.md](docs/SCHEMA.md): the JSON contract.
+- [docs/METHODS.md](docs/METHODS.md): exposure, hotspots, close passes, sensitivity, reliability, risk
+  score, interventions.
+- [docs/METRICS.md](docs/METRICS.md): TTC, PET, DRAC, lateral clearance, event rules.
+- [docs/VALIDATION.md](docs/VALIDATION.md): known-answer tests, sensitivity, reliability, failure
+  cases, labelling.
+- [docs/LIMITATIONS.md](docs/LIMITATIONS.md): what the numbers cannot tell you.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the data flow, plus how a CCTV/video deployment would
+  feed the same table.
+- [docs/DATA.md](docs/DATA.md): the sites, formats, quality and citation.
 
 ## Install
 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"                                 # Python 3.11+
+pip install -e ".[dev,io,plots]"                        # Python 3.11+
 ```
 
 ## Get data (CC BY 4.0, from Zenodo)
@@ -23,7 +72,7 @@ python scripts/download_data.py DEL5        # 28 MB; also DEL4 34 MB, NDA1 33 MB
 Resumable, size- and MD5-checked, writes `data/raw/<site>/`, prints licence and citation. See
 [docs/DATA.md](docs/DATA.md) for what the files contain and how they differ.
 
-## Use
+## Use the library
 
 ```python
 from nearmiss.io import load_tracks
@@ -58,12 +107,13 @@ build a new frame; keep the metadata dict if you need it later.
 `geometry` (oriented rectangles, minimum distance, point-in-polygon), `schema` (validation),
 `config` (typed `config/default.yaml`), `quality` (per-site data-quality report); Part 2:
 `kinematics` (smoothed velocity, heading), `pairs` (candidate pairs), `metrics` (TTC, PET, DRAC,
-lateral clearance), `conflicts` (events, CLI).
+lateral clearance), `conflicts` (events, CLI); Part 3: `exposure`, `hotspots`, `closepass`,
+`sensitivity`, `reliability`, `interventions`, `counterfactual` (stretch), `validation`, `export`,
+`pipeline`. Responsibilities: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Detect conflicts (Part 2)
+## Detect conflicts only (Part 2 CLI)
 
 ```bash
-pip install -e ".[dev,io]"     # io = pyarrow (parquet) + psutil (peak memory)
 python -m nearmiss.conflicts --site DEL5 --data data/raw/DEL5 --out results/DEL5/events.parquet
 ```
 
@@ -82,7 +132,7 @@ ruff check .
 
 Fixtures in `tests/fixtures/` are tiny hand-made **synthetic** files, not real data.
 
-## Honest limits
+## Honest limits (full list: [docs/LIMITATIONS.md](docs/LIMITATIONS.md))
 
 - Footprints are per-class defaults (and absent from DEL4/DEL5); distances to a vehicle edge are only as good as those boxes. Event counts are very sensitive to them (DEL5 serious events: 216 / 479 / 869 at footprint scale 0.8 / 1.0 / 1.2).
 - Heading is the dataset's `Angle` where present; otherwise derived from motion (checked against the real `Angle` on NDA_1: median error 0.001 rad on moving vehicles), and is unreliable for near-stationary vehicles.
@@ -93,6 +143,8 @@ Fixtures in `tests/fixtures/` are tiny hand-made **synthetic** files, not real d
 ## Data credit
 
 Ali, Rao, Bhaskar, Chatterjee, *Microscopic Vehicle Trajectories from Heterogeneous and Area-Based
-Traffic*, Zenodo (CC BY 4.0); paper arXiv:2512.11898. Exact DOIs are printed by the download script.
+Traffic*, Zenodo (CC BY 4.0); paper arXiv:2512.11898. The citation block with record ids is in
+[docs/DATA.md](docs/DATA.md); `python scripts/download_data.py --list` prints each record's DOI.
+Every output here is derived from those data.
 
 Code: MIT, see [LICENSE](LICENSE).
