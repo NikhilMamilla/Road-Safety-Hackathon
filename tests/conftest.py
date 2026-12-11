@@ -41,3 +41,21 @@ def make_raw(tracks: list[dict]) -> pd.DataFrame:
             )
         )
     return pd.concat(frames, ignore_index=True).sort_values(["track_id", "t"]).reset_index(drop=True)
+
+
+def cv(id_, vtype, x0, y0, vx, vy, t0=0.0, t1=10.0, w=2.0, l=5.0, heading=None, dt=0.1):  # noqa: E741
+    """Tidy rows of a constant-velocity track: position (x0, y0) at t0, valid from t0 to t1 (inclusive)."""
+    k = np.arange(round(t0 / dt), round(t1 / dt) + 1)
+    t = np.round(k * dt, 9)
+    h = np.arctan2(vy, vx) if (vx or vy) else (heading or 0.0)
+    return pd.DataFrame(
+        {
+            "track_id": np.full(len(t), id_, dtype="int64"), "vtype": vtype, "w": float(w), "l": float(l), "t": t,
+            "x": x0 + vx * (t - t0), "y": y0 + vy * (t - t0), "speed_ms": float(np.hypot(vx, vy)),
+            "heading_rad": float(h) if heading is None else float(heading),
+        }
+    )
+
+
+def tidy(*tracks) -> pd.DataFrame:
+    return pd.concat(tracks, ignore_index=True).sort_values(["track_id", "t"]).reset_index(drop=True)
