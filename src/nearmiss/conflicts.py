@@ -345,12 +345,7 @@ def build_events(
     # data-driven thresholds: percentiles of the site's own event TTC_min over finite POSITIVE values
     # (TTC 0 means overlapping footprints, an artefact of class-default sizes; it would collapse the
     # percentiles to 0). Zero-TTC events are still "serious" because 0 <= any threshold.
-    finite = np.isfinite(ttc_min)
-    pos = finite & (ttc_min > 0)
-    p_serious, p_moderate = np.percentile(ttc_min[pos], cc.percentiles) if pos.any() else (np.nan, np.nan)
-    sev_dd = np.where(
-        finite & (ttc_min <= p_serious), "serious", np.where(finite & (ttc_min <= p_moderate), "moderate", "minor")
-    )
+    sev_dd, p_serious, p_moderate = data_driven_severity(ttc_min, cc.percentiles)
 
     ids = g["id"]
     suspects = set(int(s) for s in suspect_ids)
@@ -409,6 +404,18 @@ def build_events(
     return ev
 
 
+def data_driven_severity(ttc_min: np.ndarray, percentiles) -> tuple[np.ndarray, float, float]:
+    """Severity from the site's own percentiles of event TTC_min over finite POSITIVE values."""
+    ttc_min = np.asarray(ttc_min, float)
+    finite = np.isfinite(ttc_min)
+    pos = finite & (ttc_min > 0)
+    p_serious, p_moderate = np.percentile(ttc_min[pos], percentiles) if pos.any() else (np.nan, np.nan)
+    sev = np.where(
+        finite & (ttc_min <= p_serious), "serious", np.where(finite & (ttc_min <= p_moderate), "moderate", "minor")
+    )
+    return sev, float(p_serious), float(p_moderate)
+
+
 def _track_spans(ids: np.ndarray) -> dict[int, tuple[int, int]]:
     cut = np.flatnonzero(np.diff(ids)) + 1
     return {int(ids[s]): (s, e) for s, e in zip(np.r_[0, cut], np.r_[cut, len(ids)], strict=True)}
@@ -433,6 +440,66 @@ def detect_conflicts(
         suspect_ids = meta.get("quality", {}).get("id_switches", {}).get("track_ids", [])
     suspect_ids = list(suspect_ids)
     validate_tracks(tracks, dt)
+    cc = cfg.conflicts
+    t0, t1 = float(tracks["t"].min()), float(tracks["t"].max())
+    if cc.detect_chunk_s and t1 - t0 > cc.detect_chunk_s:
+        return _detect_chunked(tracks, cfg, site, suspect_ids, t0, t1)
+    return _detect_once(tracks, cfg, site, suspect_ids)
+
+
+def _detect_chunked(tracks, cfg: Config, site: str, suspect_ids: list, t0: float, t1: float) -> pd.DataFrame:
+    """Time windows of detect_chunk_s with detect_overlap_s of context on both sides; an event belongs to the
+    window whose core holds its t_start. Bounds memory on dense sites. Same events as one pass as long as
+    no encounter lasts longer than the overlap (checked by a test); data-driven severity is re-computed
+    over the whole site."""
+    cc, dt = cfg.conflicts, cfg.resample.dt
+    t = tracks["t"].to_numpy()
+    parts, summaries = [], []
+    for c0 in np.arange(t0, t1 + dt / 2, cc.detect_chunk_s):
+        c1 = c0 + cc.detect_chunk_s
+        sub = tracks[(t >= c0 - cc.detect_overlap_s) & (t < c1 + cc.detect_overlap_s)]
+        n = sub.groupby("track_id")["t"].transform("size")
+        sub = sub[n >= 5].reset_index(drop=True)  # fragments cut at the window edge, far from the core
+        if sub.empty:
+            continue
+        ev = _detect_once(sub, cfg, site, suspect_ids)
+        summaries.append(ev.attrs.get("summary", {}))
+        last = c1 >= t1
+        keep = (ev["t_start"] >= c0 - 1e-9) & ((ev["t_start"] < c1 - 1e-9) | last)
+        parts.append(ev[keep.to_numpy(bool)])
+    events = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame({c: [] for c in EVENT_COLUMNS})
+    events = events.sort_values(["t_start", "a_id", "b_id"], kind="stable").reset_index(drop=True)
+    sev_dd, ps, pm = data_driven_severity(events["ttc_min_s"].to_numpy(float), cc.percentiles)
+    events["severity_data_driven"] = sev_dd
+    thresholds = {"percentiles": list(cc.percentiles), "serious_ttc_s": ps, "moderate_ttc_s": pm}
+
+    def total(key):
+        out: dict = {}
+        for sm in summaries:
+            for k, v in sm.get(key, {}).items():
+                out[k] = out.get(k, 0) + v
+        return out
+
+    events.attrs["percentile_thresholds"] = thresholds
+    events.attrs["summary"] = {
+        "pairs": total("pairs"),
+        "pet": total("pet"),
+        "n_pair_timesteps": sum(sm.get("n_pair_timesteps", 0) for sm in summaries),
+        "n_events": len(events),
+        "duration_s": t1 - t0,
+        "percentile_thresholds": thresholds,
+        "chunks": {
+            "n": len(summaries),
+            "chunk_s": cc.detect_chunk_s,
+            "overlap_s": cc.detect_overlap_s,
+            "note": "pair counts are summed over windows, so pairs in the overlaps count twice",
+        },
+    }
+    return events
+
+
+def _detect_once(tracks: pd.DataFrame, cfg: Config, site: str, suspect_ids: list) -> pd.DataFrame:
+    dt = cfg.resample.dt
     kin = add_kinematics(tracks, cfg.kinematics, dt)
     ps = generate_pairs(kin, cfg.pairs, suspect_ids, dt)
     pt = pair_metrics(kin, ps.ia, ps.ib, cfg)

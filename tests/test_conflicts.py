@@ -214,3 +214,23 @@ def test_smoke_on_real_slice():
     assert (ev.t_end >= ev.t_start).all() and ev.involves_two_wheeler.all()
     assert set(ev.conflict_type) <= {"following", "side_by_side", "merging_diverging", "crossing", "opposing"}
     pd.testing.assert_frame_equal(ev, C.detect_conflicts(sl, CFG))
+
+
+def test_chunked_detection_equals_one_pass(cfg):
+    """SYNTHETIC: rear-end approaches every 7 s, so many straddle the 20 s window borders."""
+    parts = []
+    for i in range(12):
+        t0 = 7.0 * i
+        y = 4.0 * (i % 3)
+        parts.append(cv(100 + i, "car", 0.0, y, 5.0, 0.0, t0, t0 + 8))
+        parts.append(cv(200 + i, "two_wheeler", -9.0, y, 8.0, 0.0, t0, t0 + 8, w=1.0, l=2.5))
+    tr = tidy(*parts)
+    one = C.detect_conflicts(tr, cfg.with_overrides({"conflicts": {"detect_chunk_s": 0}}), site="S")
+    chunked = C.detect_conflicts(
+        tr, cfg.with_overrides({"conflicts": {"detect_chunk_s": 20.0, "detect_overlap_s": 10.0}}), site="S"
+    )
+    assert len(one) == 12 and chunked.attrs["summary"]["chunks"]["n"] == 5
+    pd.testing.assert_frame_equal(
+        one.drop(columns="quality_flags"), chunked.drop(columns="quality_flags"), check_dtype=False
+    )
+    assert list(one["quality_flags"]) == list(chunked["quality_flags"])

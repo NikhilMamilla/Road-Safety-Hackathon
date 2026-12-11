@@ -103,6 +103,8 @@ class ConflictsCfg(_Model):
     drac_threshold_ms2: float = Field(3.35, gt=0)
     merge_gap_s: float = Field(0.5, ge=0)
     short_track_s: float = Field(3.0, ge=0)
+    detect_chunk_s: float = Field(600.0, ge=0)  # 0 = one pass
+    detect_overlap_s: float = Field(30.0, ge=0)
     severity: SeverityCfg = SeverityCfg()
     percentiles: tuple[float, float] = (5.0, 15.0)
     types: TypesCfg = TypesCfg()

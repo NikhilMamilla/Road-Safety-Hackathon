@@ -72,6 +72,8 @@ conflicts:
   drac_threshold_ms2: 3.35       # literature-style default, not calibrated to Indian traffic
   merge_gap_s: 0.5               # conflicting timesteps closer than this form one event
   short_track_s: 3.0             # a track shorter than this earns the short_track quality flag
+  detect_chunk_s: 600.0          # detection runs in time windows of this length (bounds memory); 0 = one pass
+  detect_overlap_s: 30.0         # context on both sides of a window; events are kept by t_start in the core
   severity:                      # literature-style defaults, NOT calibrated to Indian traffic
     serious_ttc_s: 1.5
     serious_pet_s: 1.0
