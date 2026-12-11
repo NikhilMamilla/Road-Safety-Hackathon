@@ -4,32 +4,63 @@ Source: Zenodo, CC BY 4.0. Authors: Yawar Ali, K. Ramachandra Rao, Ashish Bhaska
 (IIT Delhi / QUT). Paper: arXiv:2512.11898. Drone footage (150 m altitude, ~180 m of road) converted
 to vehicle trajectories at an urban midblock location; heterogeneous, weakly lane-based traffic.
 
-| Site | Zenodo record | File | Size | Verified here |
-|---|---|---|---|---|
-| DEL2 | 17745348 | `Micropscopic Vehicle Trajectories.csv` (+ Readme.txt) | 495 MB | listed only |
-| DEL3 | 17845856 | `MVT_DEL 3.csv` | 215 MB | listed only |
-| DEL4 | 17948345 | `DEL_4.csv` | 34 MB | listed only |
-| DEL5 | 19699751 | `DEL_5.csv` | 28 MB | downloaded, loaded |
-| NDA1, NDA2 | 19699810 | `NDA_1.csv`, `NDA_2.csv` | 33 + 37 MB | NDA_1 downloaded, loaded |
+| Site | Zenodo record | File | Size |
+|---|---|---|---|
+| DEL2 | 17745348 | `Micropscopic Vehicle Trajectories.csv` (+ Readme.txt) | 495 MB |
+| DEL3 | 17845856 | `MVT_DEL 3.csv` | 215 MB |
+| DEL4 | 17948345 | `DEL_4.csv` | 34 MB |
+| DEL5 | 19699751 | `DEL_5.csv` | 28 MB |
+| NDA1, NDA2 | 19699810 | `NDA_1.csv`, `NDA_2.csv` | 33 + 37 MB |
 
 Record ids are from the task brief and were all confirmed against the Zenodo API (licence `cc-by-4.0`).
-DEL2/3/4 and NDA_2 were not downloaded or loaded in Part 1, so their exact columns are unverified.
+All six files were downloaded and loaded with the unchanged Part 1 loader (`scripts/site_check.py`).
+
+## Per-site load check (observed, default config)
+
+| Site | Delimiter | Size / heading columns | Step (s) | Rows | Tracks in / kept / dropped < 1 s | Duration (s) | Load time, peak RAM |
+|---|---|---|---|---|---|---|---|
+| DEL2 | `;` | size + Angle (+ 7 gate/displacement columns, ignored) | 0.1001 | 3,511,482 | 9256 / 9248 / 8 | 3789.5 | 118 s, 1.5 GB |
+| DEL3 | `;` | size + Angle (+ 7 gate/displacement columns, ignored) | 0.1001 | 1,501,737 | 8695 / 8672 / 23 | 3789.5 | 86 s |
+| DEL4 | `,` | **none**: heading derived from motion, footprint from fallback | 0.1001 | 572,539 | 3108 / 3082 / 26 | 4011.5 | 14 s |
+| DEL5 | `,` | **none**: heading derived from motion, footprint from fallback | 0.1001 | 467,290 | 2556 / 2502 / 54 | 4011.5 | 9 s, 0.3 GB |
+| NDA1 | `;` | size + Angle | 0.099175 | 320,860 | 2797 / 2784 / 13 | 2479.8 | 6 s, 0.3 GB |
+| NDA2 | `;` | size + Angle | 0.099175 | 363,227 | 2310 / 2250 / 60 | 2479.8 | 14 s |
+
+Tracks kept per vehicle type:
+
+| Site | two_wheeler | car | three_wheeler | medium | heavy | bus | bicycle | pedestrian |
+|---|---|---|---|---|---|---|---|---|
+| DEL2 | 3110 | 3820 | 1365 | 731 | 37 | 135 | 3 | 47 |
+| DEL3 | 2634 | 3835 | 1194 | 777 | 83 | 149 | 0 | 0 |
+| DEL4 | 1158 | 1364 | 362 | 118 | 32 | 23 | 21 | 4 |
+| DEL5 | 1103 | 893 | 273 | 137 | 36 | 20 | 39 | 1 |
+| NDA1 | 1080 | 1142 | 349 | 66 | 88 | 6 | 11 | 42 |
+| NDA2 | 857 | 843 | 235 | 86 | 121 | 8 | 20 | 80 |
+
+No format needed a loader change. DEL2 (495 MB) loads in one pass on an 8-core laptop with 6.3 GB RAM
+(peak 1.5 GB), so no chunked loading was added; a machine with less than ~3 GB free would need it.
+No teleports in any site. Suspected ID-switch pairs: DEL2 76, DEL3 12, DEL4 8, DEL5 4, NDA1 2, NDA2 10.
+
+**Same-length recordings.** DEL2 and DEL3 both last 3789.5 s; DEL4 and DEL5 both 4011.5 s. In the
+first 60 s they share no (t, x, y) points (DEL2/DEL3 cover different y ranges, -13..14 m and 16..48 m;
+DEL4/DEL5 share 2 of ~10,000), so they are not copies, but they may be simultaneous parts of one
+recording (e.g. two carriageways). Confirm with the authors before pooling them as independent sites.
 
 ## File formats differ between sites (observed)
 
-| | NDA_1.csv | DEL_5.csv |
+| | NDA files, DEL2, DEL3 | DEL4, DEL5 |
 |---|---|---|
 | delimiter | `;` | `,` |
-| columns | Track ID, Type, Track Width, Track Length, Avg. Speed, x, y, Speed, Tan. Acc., Lat. Acc., Time, Angle | Track ID, Type, x, y, Speed, Tan. Acc., Lat. Acc., Time |
 | size columns | yes (class constants) | **no** |
 | heading | `Angle [rad]`, 0..2pi | **no** |
 | Type text | leading space (` Motorcycle`) | leading space |
-| sample step | 0.099175 s | 0.1001 s |
-| size | 2797 tracks, 320,860 rows, 2480 s | 2556 tracks, 467,290 rows, 4011 s |
+| sample step | 0.099175 s (NDA), 0.1001 s (DEL) | 0.1001 s |
 
 The loader sniffs the delimiter (and a decimal comma), normalises headers (units stripped, case
-folded), ignores unknown columns (e.g. DEL2's reported extras), and treats `NA`, blank and `-` as
-missing. Required: Track ID, Type, x, y, Speed, Time. Optional: Track Width/Length, Angle.
+folded), ignores unknown columns (DEL2/DEL3 gate, displacement and travelled-distance columns), and
+treats `NA`, blank and `-` as missing. Required: Track ID, Type, x, y, Speed, Time. Optional: Track
+Width/Length, Angle. Missing columns are never invented: heading is derived from motion and the
+footprint comes from the documented per-class fallback.
 
 ## Conventions
 
