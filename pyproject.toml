@@ -9,10 +9,11 @@ description = "Two-wheeler near-miss analytics engine: data foundation layer (Pa
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26", "pandas>=2.1", "pyyaml>=6", "pydantic>=2.5"]
+dependencies = ["numpy>=1.26", "pandas>=2.1", "pyyaml>=6", "pydantic>=2.5", "scipy>=1.11"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+io = ["pyarrow>=14", "psutil>=5.9"]  # parquet output and peak-memory reporting in the CLI
 
 [tool.setuptools.packages.find]
 where = ["src"]

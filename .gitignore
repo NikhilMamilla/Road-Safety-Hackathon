@@ -1,5 +1,6 @@
 data/raw/
 data/results/*
+results/
 !data/results/.gitkeep
 __pycache__/
 *.py[cod]

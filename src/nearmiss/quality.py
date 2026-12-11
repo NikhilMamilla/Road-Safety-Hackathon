@@ -94,6 +94,7 @@ def _id_switches(raw, first, last, cfg: QualityCfg) -> dict:
         "n_abrupt_ends": int(a_end.sum()),
         "n_suspected_pairs": pairs,
         "n_tracks_involved": len(involved),
+        "track_ids": sorted(involved),
     }
 
 

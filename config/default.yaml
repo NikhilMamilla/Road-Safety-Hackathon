@@ -33,3 +33,53 @@ quality:
   max_gap_s: 0.5              # raw sample gap larger than this is reported as a data gap
   duplicate_dist_m: 0.3       # two tracks closer than this (centre to centre) at the same time ...
   duplicate_min_frames: 10    # ... for at least this many 0.1 s frames are suspected duplicates
+
+# ---------------------------------------------------------------- Part 2: safety metrics
+kinematics:
+  method: savgol            # savgol | moving_average (fallback)
+  window_s: 0.7             # smoothing window; converted to an odd number of samples
+  polyorder: 2              # Savitzky-Golay polynomial order
+  min_moving_speed_ms: 0.5  # below this a vehicle is "stationary": heading is held, not re-derived
+
+pairs:
+  pair_radius_m: 25.0             # centre-to-centre radius for candidate pairs
+  all_pairs: false                # false: keep pairs with >= 1 two_wheeler; true: every vehicle pair
+  exclude_unreliable_heading: true    # drop pairs where a vehicle is stationary AND has no earlier moving heading
+  exclude_id_switch_tracks: true      # drop pairs where a track is in the Part 1 suspected-ID-switch list
+  chunk_s: 600.0                  # time chunk for the spatial index (bounds memory)
+  batch_size: 200000              # pair rows per vectorised metric batch
+
+metrics:
+  footprint_scale: 1.0       # multiplies every w and l (sensitivity analysis)
+  ttc_horizon_s: 6.0         # TTC searched in [0, horizon]; longer = infinity
+  min_gap_m: 0.1             # gap floor used in DRAC to avoid blow-ups
+  min_closing_speed_ms: 0.5  # TTC and DRAC are reported only when the pair closes faster than this (noise floor)
+  pet:
+    cell_m: 0.5              # raster cell size
+    max_s: 5.0               # PET above this is reported as infinity
+    window_pad_s: 3.0        # a PET interval must lie within the pair's candidate window +- this
+    following_angle_deg: 10.0    # pair is plain following if its 90th-percentile approach angle is below this ...
+    include_following: false     # ... which is skipped unless this is true
+    sample_correction: true      # subtract one sample step: entry/exit are sampled, not instantaneous
+  lateral:
+    same_direction_max_deg: 30.0   # a "pass" needs headings within this angle
+    lat_long_window_m: 2.0         # longitudinal slack: pass counts while edges are within this
+    close_pass_lateral_m: 0.5      # UNCALIBRATED analyst choice, not from literature or Indian data
+
+conflicts:
+  ttc_minor_s: 3.0
+  pet_minor_s: 2.0
+  drac_threshold_ms2: 3.35       # literature-style default, not calibrated to Indian traffic
+  merge_gap_s: 0.5               # conflicting timesteps closer than this form one event
+  short_track_s: 3.0             # a track shorter than this earns the short_track quality flag
+  severity:                      # literature-style defaults, NOT calibrated to Indian traffic
+    serious_ttc_s: 1.5
+    serious_pet_s: 1.0
+    moderate_ttc_s: 3.0
+    moderate_pet_s: 2.0
+  percentiles: [5, 15]           # data-driven thresholds: serious / moderate percentile of event TTC_min
+  types:                         # conflict_type bands (degrees), applied at the reference timestep
+    same_direction_max_deg: 30.0     # approach angle below: following or side-by-side
+    merging_max_deg: 60.0            # up to here: merging/diverging
+    crossing_max_deg: 150.0          # up to here: crossing; above: opposing
+    # same direction: side_by_side if the footprints overlap along the travel axis, else following
