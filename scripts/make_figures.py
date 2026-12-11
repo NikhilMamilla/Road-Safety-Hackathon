@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -82,12 +83,16 @@ def fig_site_ranking(sites: dict, out: Path) -> None:
         ax.plot(s["risk_score"], i, st["marker"], color=st["color"], ms=8, mec=SURFACE, mew=1.5)
         ax.text(hi, i, f"  {s['risk_score']:.0f} ({lo:.0f}–{hi:.0f})", va="center", fontsize=8, color=INK)
     ax.set_yticks(range(len(rows)), [s["site"] for s in rows])
-    ax.set_xlabel("serious + moderate two-wheeler conflicts per 1,000 two-wheelers (95% block-bootstrap CI)")
-    ax.set_xlim(left=0, right=max(s["risk_score_ci95"][1] for s in rows) * 1.25)
+    ax.set_xlabel("serious + moderate two-wheeler conflicts per 1,000 two-wheelers (log scale, 95% CI)")
+    lo_all = min(s["risk_score_ci95"][0] for s in rows)
+    ax.set_xscale("log")  # one dense site is ~8x the rest; log keeps every interval visible
+    ax.set_xlim(lo_all / 1.6, max(s["risk_score_ci95"][1] for s in rows) * 2.2)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.grid(axis="y", visible=False)
-    ax.set_title("Site screening index with 95% intervals: overlapping intervals = not separable", loc="left")
-    note(fig, sites["site_ranking"]["statement"][:150])
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    ax.set_title("Site screening index (overlapping intervals = not separable)", loc="left")
+    note(fig, textwrap.fill(sites["site_ranking"]["statement"], 110))
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.savefig(out / "site_ranking.png", **SAVE)
     plt.close(fig)
 
