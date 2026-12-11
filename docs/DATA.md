@@ -15,6 +15,22 @@ to vehicle trajectories at an urban midblock location; heterogeneous, weakly lan
 Record ids are from the task brief and were all confirmed against the Zenodo API (licence `cc-by-4.0`).
 All six files were downloaded and loaded with the unchanged Part 1 loader (`scripts/site_check.py`).
 
+### How to cite the data (use this block in the app, the slides and any report)
+
+> Ali, Y., Rao, K. R., Bhaskar, A., & Chatterjee, N. Microscopic vehicle trajectory datasets for sites
+> DEL2, DEL3, DEL4, DEL5, NDA_1 and NDA_2 (Delhi/NCR and Noida, UAV recordings). Zenodo, records
+> 17745348, 17845856, 17948345, 19699751 and 19699810. Licence: CC BY 4.0. Associated paper:
+> arXiv:2512.11898.
+
+- **Licence:** CC BY 4.0. Reuse and redistribution are allowed with attribution.
+- **Changes:** the data are processed by this project (resampled, filtered, conflicts derived), so every
+  derived output must say "derived from" the dataset. `results/manifest.json` carries the same text in
+  `data_citation`.
+- **Exact titles, years and DOIs:** run `python scripts/download_data.py --list` to print the citation
+  line for each record from the Zenodo API. Copy them from there rather than from memory.
+- **Committed sample:** `data/sample/` holds a 120 s excerpt of NDA_1, rows unchanged, labelled
+  "derived from NDA_1, CC BY 4.0, Ali et al.".
+
 ## Per-site load check (observed, default config)
 
 | Site | Delimiter | Size / heading columns | Step (s) | Rows | Tracks in / kept / dropped < 1 s | Duration (s) | Load time, peak RAM |
