@@ -59,3 +59,37 @@ def cv(id_, vtype, x0, y0, vx, vy, t0=0.0, t1=10.0, w=2.0, l=5.0, heading=None, 
 
 def tidy(*tracks) -> pd.DataFrame:
     return pd.concat(tracks, ignore_index=True).sort_values(["track_id", "t"]).reset_index(drop=True)
+
+
+def events_table(rows: list[dict], site: str = "SYN") -> pd.DataFrame:
+    """SYNTHETIC events table with the Part 2 columns; each dict overrides the defaults below."""
+    from nearmiss.conflicts import EVENT_COLUMNS
+
+    base = {
+        "site": site, "t_start": 0.0, "t_end": 0.5, "a_id": 1, "b_id": 2, "a_type": "two_wheeler",
+        "b_type": "car", "involves_two_wheeler": True, "involves_pedestrian_or_bicycle": False,
+        "ttc_min_s": 2.0, "t_at_ttc_min": 0.2, "pet_s": np.inf, "drac_max_ms2": 0.5,
+        "lateral_clearance_min_m": np.inf, "rel_speed_at_ttc_min_ms": 3.0, "approach_angle_deg": 5.0,
+        "x": 0.0, "y": 0.0, "conflict_type": "following", "severity": "moderate",
+        "severity_data_driven": "minor", "gap_min_m": 1.0, "quality_flags": [],
+    }
+    out = []
+    for i, r in enumerate(rows):
+        d = {**base, **r}
+        d.setdefault("conflict_id", f"syn{i:06d}")
+        if "involves_two_wheeler" not in r:
+            d["involves_two_wheeler"] = "two_wheeler" in (d["a_type"], d["b_type"])
+        d["quality_flags"] = list(d["quality_flags"])
+        out.append(d)
+    return pd.DataFrame(out, columns=EVENT_COLUMNS)
+
+
+def grid_tracks(n_tw: int = 4, n_car: int = 2, length_m: float = 100.0, v: float = 10.0) -> pd.DataFrame:
+    """SYNTHETIC traffic: vehicles driving along +x on y = 0..(n-1)*1 m, from x = 0 to length_m."""
+    parts = []
+    t1 = length_m / v
+    for i in range(n_tw + n_car):
+        vt = "two_wheeler" if i < n_tw else "car"
+        w, l = (1.0, 2.5) if vt == "two_wheeler" else (2.0, 5.0)  # noqa: E741
+        parts.append(cv(i + 1, vt, 0.0, float(i), v, 0.0, 0.0, t1, w, l))
+    return tidy(*parts)

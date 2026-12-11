@@ -83,3 +83,44 @@ conflicts:
     merging_max_deg: 60.0            # up to here: merging/diverging
     crossing_max_deg: 150.0          # up to here: crossing; above: opposing
     # same direction: side_by_side if the footprints overlap along the travel axis, else following
+
+# ---------------------------------------------------------------- Part 3: analytics
+# Headline = events involving a two-wheeler. The pipeline detects every vehicle pair (pairs.all_pairs
+# is forced on there) so "all events" exists as a comparison.
+hotspots:
+  cell_m: 5.0                 # square grid cell
+  segment_m: 10.0             # longitudinal profile segment along the dominant flow axis
+  weights: {serious: 3.0, moderate: 2.0, minor: 1.0}   # ANALYST CHOICE, not from literature
+  min_passes: 20              # cells with fewer vehicle passes get no per-pass score/rank
+
+closepass:
+  bins_m: [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]  # histogram edges of min lateral clearance
+  thresholds_m: [0.5, 1.0]    # UNCALIBRATED analyst thresholds
+  speed_bands_ms: [0.0, 2.0, 5.0, 10.0]   # relative-speed band edges; the last band is open-ended
+
+sensitivity:
+  footprint_scales: [0.8, 0.9, 1.0, 1.1, 1.2]
+  smoothing_factors: [0.5, 1.0, 1.5]      # multiply kinematics.window_s
+  noise_sigma_m: [0.05, 0.10]             # additive Gaussian position noise
+  noise_seed: 20270101
+  ttc_threshold_factors: [0.8, 1.2]       # scale the severity TTC thresholds (re-classification only)
+  min_cell_events: 5          # cells with at least this many baseline headline events enter the rank tests
+  top_k: 10
+  stable_tau: 0.6             # ANALYST CHOICE: "stable" needs Kendall tau >= this ...
+  stable_top_k_overlap: 0.7   # ... and top-k overlap >= this
+
+reliability:
+  block_s: 60.0
+  n_boot: 500
+  n_split: 200
+  n_minutes_draws: 100        # random draws per point of the minutes-needed curve
+  seed: 20270102
+  top_k: 10
+  min_cell_events: 5
+  target_overlap: 0.8         # "stable top-k" = mean overlap between independent recordings >= this
+
+export:
+  tracks_hz: 2.0              # tracks.json sampling rate
+  other_tracks: 300           # tracks not in any stored conflict, sampled at random (fixed seed) for context
+  seed: 20270103
+  decimals: 2

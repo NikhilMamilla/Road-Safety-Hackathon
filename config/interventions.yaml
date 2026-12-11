@@ -1,0 +1,62 @@
+# Rule table: observed pattern -> candidate measure. A rule fires when ALL its conditions hold.
+# Metrics are computed in nearmiss.interventions.site_stats (see docs/METHODS.md for definitions).
+# Every threshold here is an ANALYST CHOICE. Every rule is a recommendation, not a model-proven effect.
+rules:
+  - id: R1_concentrated_serious
+    trigger:
+      - {metric: top_cell_serious_share, op: ">=", value: 0.10}
+      - {metric: n_serious_tw, op: ">=", value: 10}
+    measure: >-
+      Site-specific audit of the top hotspot cell (sight lines, access points, lane marking, informal
+      stopping); consider physical calming or channelisation at that spot.
+    rationale: >-
+      A large share of the site's serious two-wheeler conflicts falls in one 5 m cell, so a local
+      measure could address a disproportionate part of the observed risk.
+    reference: to be verified before citation
+    status: recommendation, not model-proven
+  - id: R2_heavy_vehicle_close_passes
+    trigger:
+      - {metric: close_pass_heavy_share, op: ">=", value: 0.25}
+      - {metric: n_close_pass_tw, op: ">=", value: 20}
+    measure: >-
+      Separate two-wheelers from buses and heavy vehicles (kerbside bus bays, lane discipline for
+      heavy vehicles, a marked two-wheeler lane where width allows).
+    rationale: >-
+      A high share of two-wheeler close passes involve a bus, heavy or medium vehicle, where a small
+      lateral error has the worst consequence.
+    reference: to be verified before citation
+    status: recommendation, not model-proven
+  - id: R3_crossing_merging_cluster
+    trigger:
+      - {metric: max_cell_crossing_merging, op: ">=", value: 10}
+    measure: >-
+      Review the access, median opening or U-turn at the cell with many crossing/merging conflicts;
+      consider closing, relocating or signalising it, or adding a merge taper.
+    rationale: >-
+      Many crossing or merging conflicts at one location indicate a movement the road layout does not
+      organise.
+    reference: to be verified before citation
+    status: recommendation, not model-proven
+  - id: R4_speed_differential
+    trigger:
+      - {metric: p85_speed_diff_kmh, op: ">=", value: 20}
+      - {metric: n_serious_moderate_tw, op: ">=", value: 20}
+    measure: >-
+      Reduce speed differentials between two-wheelers and other traffic: speed management (signage,
+      enforcement, calming) and segregation of slow and fast streams.
+    rationale: >-
+      The 85th percentile speed difference between the two road users in serious and moderate
+      two-wheeler conflicts is high; larger differentials leave less time to react.
+    reference: to be verified before citation
+    status: recommendation, not model-proven
+  - id: R5_vulnerable_road_users
+    trigger:
+      - {metric: n_serious_moderate_ped_bicycle, op: ">=", value: 5}
+    measure: >-
+      Provide for pedestrians and cyclists at this location (crossing facility, footpath continuity,
+      refuge island) after a site visit confirms where they cross.
+    rationale: >-
+      Serious or moderate conflicts involving pedestrians or bicycles were observed at a midblock site
+      that has few such road users.
+    reference: to be verified before citation
+    status: recommendation, not model-proven
