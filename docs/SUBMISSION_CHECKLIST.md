@@ -68,5 +68,5 @@ Status key: **done** · **partial** · **todo** · **?** (unclear on the officia
 | Dashboard (Mukundh) | ? | Not in this repository; check its status. |
 | Code licence | done | `LICENSE` (MIT). |
 | Data credit (CC BY 4.0, Ali, Rao, Bhaskar, Chatterjee, arXiv 2512.11898) | done | README "Data credit", docs/DATA.md, ATTRIBUTION.txt in the release zip. |
-| Library licences | partial | Runtime dependencies are listed in pyproject. Add the licence list to docs/THIRD_PARTY.md. |
+| Library licences | done | [THIRD_PARTY.md](THIRD_PARTY.md). The pinned versions are in `constraints.txt`. |
 | Failures reported honestly | done | docs/LIMITATIONS.md, VALIDATION.md, failure-case gallery. |

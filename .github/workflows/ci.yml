@@ -13,7 +13,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -e ".[dev,io,plots]"
+      - run: pip install -c constraints.txt -e ".[dev,io,plots]"
       - run: ruff check .
       - run: pytest -q
       - name: Schema validation of a fresh sample run (time-sliced robustness)

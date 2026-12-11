@@ -5,7 +5,7 @@ SITE ?= DEL5
 .PHONY: setup test lint data sample pipeline robustness docker-build docker-test
 
 setup:          ## install the package with dev, io and plot extras
-	$(PY) -m pip install -e ".[dev,io,plots]"
+	$(PY) -m pip install -c constraints.txt -e ".[dev,io,plots]"
 
 test:           ## run the test suite
 	$(PY) -m pytest -q

@@ -17,7 +17,7 @@ not a headline. The headline is the *ranking* of hotspots and sites, and how sta
 ```bash
 git clone https://github.com/NikhilMamilla/Road-Safety-Hackathon.git
 cd Road-Safety-Hackathon
-pip install -e ".[dev,io,plots]"                      # Python 3.11+; a venv is recommended
+pip install -c constraints.txt -e ".[dev,io,plots]"  # Python 3.11+; a venv is recommended
 python -m nearmiss.pipeline --sample --out results/sample   # committed 120 s NDA_1 excerpt -> JSON
 pytest -q                                              # about 2 minutes; raw-data tests skip
 ```
@@ -90,8 +90,11 @@ More figures (per-site hotspot maps, road profiles, minutes-needed, pass clearan
 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[dev,io,plots]"                        # Python 3.11+
+pip install -c constraints.txt -e ".[dev,io,plots]"   # Python 3.11+; pinned versions
 ```
+
+`constraints.txt` pins the exact versions CI and the Docker image use. Drop `-c constraints.txt` to take
+the newest versions allowed by `pyproject.toml`.
 
 ## Get data (CC BY 4.0, from Zenodo)
 
