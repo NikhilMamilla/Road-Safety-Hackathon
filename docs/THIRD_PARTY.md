@@ -11,6 +11,12 @@ are in `pyproject.toml`. Versions are the ones the measurements were made with.
 | Faster R-CNN ResNet-50 FPN v2 COCO weights | torchvision 0.29 | BSD-3-Clause (torchvision); trained on COCO (images under Flickr terms) | off-the-shelf baseline only, not shipped in the pipeline |
 | OpenCV (`opencv-python-headless`) | 5.1.0.95 | Apache-2.0 | video decoding, ORB features, RANSAC, drawing |
 | SciPy | (engine dependency) | BSD-3-Clause | FFT correlation, Hungarian assignment, filters |
+| psutil | 7.2.2 (engine `io` extra) | BSD-3-Clause | peak RAM in `run.json`; optional, skipped if absent |
+| FastAPI | 0.168.0 | MIT | HTTP service in `api/` |
+| Starlette | 1.10.0 (FastAPI dependency) | BSD-3-Clause | ASGI framework under FastAPI |
+| uvicorn | 0.56.0 | BSD-3-Clause | ASGI server for `api/` |
+| python-multipart | 0.0.34 | Apache-2.0 | file uploads in `api/` |
+| httpx | 0.29.0 | BSD-3-Clause | API test client and `api/loadtest.py` |
 
 ## Data
 
