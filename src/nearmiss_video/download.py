@@ -57,11 +57,11 @@ def fetch(name: str, out_dir: Path) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("clips", nargs="*", default=list(CLIPS), choices=list(CLIPS))
+    ap.add_argument("clips", nargs="*", choices=list(CLIPS), help="default: all three")
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "raw" / "videos")
     args = ap.parse_args(argv)
     try:
-        for c in args.clips:
+        for c in args.clips or list(CLIPS):
             fetch(c, args.out)
     except (OSError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
