@@ -113,13 +113,22 @@ def match(gt_xy, gt_vt, pr_xy) -> list[tuple[int, int, float]]:
 WARMUP = 5
 
 
-def detect_clip(clip: str, weights: Path, device: str, max_frames: int | None, threshold: float = 0.15, work=WORK):
-    """Run the detector on every frame; returns per-frame rows (x_ref_px, y_ref_px, class, score) and timing."""
+def detect_clip(
+    clip: str,
+    weights: Path,
+    device: str,
+    max_frames: int | None,
+    threshold: float = 0.15,
+    work=WORK,
+    fast: bool = False,
+):
+    """Run the detector on every new frame (with `fast`, frames at least FAST_MIN_GAP_S apart, as run.py
+    --fast does); returns per-frame rows (x_ref_px, y_ref_px, class, score) and timing."""
     import cv2  # noqa: PLC0415
     import torch  # noqa: PLC0415
 
     from nearmiss_video.detector import Detector  # noqa: PLC0415
-    from nearmiss_video.run import is_repeat, small_gray  # noqa: PLC0415
+    from nearmiss_video.run import FAST_MIN_GAP_S, is_repeat, small_gray  # noqa: PLC0415
     from nearmiss_video.video import overlay_mask  # noqa: PLC0415
 
     d = work / clip
@@ -129,7 +138,7 @@ def detect_clip(clip: str, weights: Path, device: str, max_frames: int | None, t
     if det.device.type == "cuda":
         torch.cuda.reset_peak_memory_stats()
     over = overlay_mask((1080, 1920), CLIPS[clip].overlays)
-    out, idx, t_infer, t_decode, prev, n_rep = [], [], 0.0, 0.0, None, 0
+    out, idx, t_infer, t_decode, prev, n_rep, t_last = [], [], 0.0, 0.0, None, 0, -1e9
     for i, f in enumerate(frames):
         t0 = time.perf_counter()
         img = cv2.imread(str(f))
@@ -139,6 +148,9 @@ def detect_clip(clip: str, weights: Path, device: str, max_frames: int | None, t
         if rep:  # a repeated picture under a new timestamp: stale positions, not scored
             n_rep += 1
             continue
+        if fast and float(z["t"][i]) - t_last < FAST_MIN_GAP_S:
+            continue
+        t_last = float(z["t"][i])
         idx.append(i)
         r = det([img])[0]
         if det.device.type == "cuda":
@@ -350,6 +362,17 @@ def tracking_metrics(geo, gtis, tracks, times, ref=None) -> dict:
     # reference tracks seen for at least 1 s (about 30 frames) count for MT/ML
     long = [k for k, n in frames_in_view.items() if n >= 30]
     cover = np.array([frames_matched.get(k, 0) / frames_in_view[k] for k in long])
+    # fragmentation: distinct video ids that cover a reference vehicle for 3+ frames. Unlike the
+    # id-switch count, two tracks alternating on one vehicle count once each, not at every alternation;
+    # this is what inflates the engine's count of unique two-wheelers
+    ids_of = {}
+    for pid, d in pairs.items():
+        for k, n in d.items():
+            if n >= 3:
+                ids_of.setdefault(k, set()).add(pid)
+    frag = [len(ids_of.get(k, ())) for k in long if k in ids_of]
+    dts = np.diff(np.asarray(times, float))
+    frame_s = float(np.median(dts)) if len(dts) else 0.0
     return {
         "n_reference_tracks_seen_1s": len(long),
         "n_video_tracks": len(tracks),
@@ -358,6 +381,8 @@ def tracking_metrics(geo, gtis, tracks, times, ref=None) -> dict:
         "false_positives": fp,
         "id_switches": idsw,
         "id_switches_per_reference_track": idsw / len(long) if long else None,
+        "fragments_per_reference_track": float(np.mean(frag)) if frag else None,
+        "reference_track_seconds": float(sum(frames_in_view[k] for k in long) * frame_s),
         "mostly_tracked_share": float((cover >= 0.8).mean()) if len(cover) else None,
         "partially_tracked_share": float(((cover >= 0.2) & (cover < 0.8)).mean()) if len(cover) else None,
         "mostly_lost_share": float((cover < 0.2).mean()) if len(cover) else None,
@@ -537,20 +562,32 @@ class Detected:
     seconds: float
 
 
-def detect_pass(clip: str, weights: Path | None, device: str = "cuda", max_frames: int | None = None) -> Detected:
+def detect_pass(
+    clip: str,
+    weights: Path | None,
+    device: str = "cuda",
+    max_frames: int | None = None,
+    fast: bool = False,
+    root: Path = OUT,
+) -> Detected:
     import cv2  # noqa: PLC0415
 
     from nearmiss_video.groundtruth import load  # noqa: PLC0415
 
     weights = Path(weights or WORK / "models" / f"holdout_{clip}.pt")
-    # a partial run (--max-frames, e.g. a CPU timing run) must not overwrite the full run's outputs
-    out = OUT / clip if max_frames is None else OUT / clip / f"partial_{device}_{max_frames}"
+    # partial (--max-frames, e.g. a CPU timing run) and --fast runs must not overwrite the full run's outputs
+    out = Path(root) / clip
+    if max_frames is not None:
+        out = out / f"partial_{device}_{max_frames}"
+    if fast:
+        out = out / "fast"
     geo = ClipGeometry.load(clip)
     gts = {s: load(s) for s in geo.sites}
     gtis = {s: GtIndex(g) for s, g in gts.items()}
     roi = cv2.imread(str(WORK / clip / "roi.png"), cv2.IMREAD_GRAYSCALE)
     t0 = time.perf_counter()
-    dets, times, perf, idx = detect_clip(clip, weights, device, max_frames)
+    dets, times, perf, idx = detect_clip(clip, weights, device, max_frames, fast=fast)
+    perf["fast"] = fast
     save_detections(dets, times, idx, out / "detections.npz")
     ref = frame_reference(geo, gtis)
     sweep = threshold_sweep(geo, gtis, roi, dets, times, ref=ref)
@@ -634,9 +671,28 @@ def main(argv: list[str] | None = None) -> None:
         help="detection score threshold, or 'cv' (default): for each clip, the threshold with the best\n"
         "two-wheeler F1 on the OTHER clips listed (needs at least two clips)",
     )
+    ap.add_argument("--fast", action="store_true", help="frames at least 0.09 s apart, as run.py --fast")
+    ap.add_argument("--out-root", type=Path, default=OUT, help=f"output folder (default {OUT.relative_to(ROOT)})")
     args = ap.parse_args(argv)
-    passes = {c: detect_pass(c, args.weights, args.device, args.max_frames) for c in args.clip}
+    passes = {
+        c: detect_pass(c, args.weights, args.device, args.max_frames, args.fast, args.out_root) for c in args.clip
+    }
     sweeps = {c: p.sweep for c, p in passes.items()}
+    if args.threshold == "cv" and len(sweeps) > 1:
+        shipped, used = pick_threshold(sweeps, exclude=None)
+        doc = {
+            "rule": "best mean two-wheeler F1 over the clips' held-out sweeps",
+            "per_clip": {c: pick_threshold(sweeps, exclude=c)[0] for c in sweeps},
+            "all_clips": shipped,
+            "clips": used,
+            "fast": args.fast,
+            "max_frames": args.max_frames,
+        }
+        name = "thresholds_fast.json" if args.fast else "thresholds.json"
+        if args.max_frames is None:
+            args.out_root.mkdir(parents=True, exist_ok=True)
+            (args.out_root / name).write_text(json.dumps(doc, indent=1), encoding="utf-8")
+        print(json.dumps(doc), flush=True)
     for c in args.clip:
         if args.threshold == "cv":
             thr, used = pick_threshold(sweeps, exclude=c)

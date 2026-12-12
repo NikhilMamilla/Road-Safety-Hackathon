@@ -3,7 +3,7 @@ import pytest
 
 from nearmiss.schema import validate_tracks
 from nearmiss_video.totable import footprints_match_engine, load_video_tracks, raw_table, to_dataset_csv
-from nearmiss_video.tracker import Tracker
+from nearmiss_video.tracker import Tracker, TrackerConfig
 
 
 def _run(scenes, cfg=None):
@@ -61,13 +61,14 @@ def test_stationary_vehicle_and_isolated_false_positives():
 
 def test_low_score_texture_cannot_confirm_a_track():
     """One high-score blip on a textured verge, then dense low-score peaks around it: no track."""
+    cfg = TrackerConfig()
     rng = np.random.default_rng(3)
     scenes = []
     for k, t in enumerate(_frame_times(6)):
         xy = list(np.array([20.0, 8.0]) + rng.normal(0, 0.6, (6, 2)))  # texture: 6 weak peaks near one spot
-        sc = list(rng.uniform(0.15, 0.4, 6))
+        sc = list(rng.uniform(cfg.low, cfg.high - 0.01, 6))
         if k == 10:
-            sc[0] = 0.5  # the single blip above the high threshold
+            sc[0] = cfg.high + 0.05  # the single blip above the high threshold
         scenes.append((t, xy, ["car"] * 6, sc))
     assert _run(scenes) == []
 

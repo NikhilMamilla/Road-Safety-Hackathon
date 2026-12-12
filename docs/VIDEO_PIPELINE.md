@@ -82,15 +82,30 @@ below 0.4 %. Without it, positions would carry up to 1 m of slowly varying error
 - **Honest split.** Leave-one-clip-out: the model scored on Del4 never saw Del4 (trained on Del2 and
   NDA), and so on for each clip. Within-clip splits leak, because the same vehicles stay in view for
   most of an 18 s clip.
+- **Augmentation for new flights.** The three flights differ in altitude (10.1-12.0 px/m), light and
+  compression. With only +-10 % scale jitter, a model scored on a clip it had not seen was badly
+  under-confident (on Del4, two-wheeler recall 0.30 at score 0.45, against 0.98 for a model that had
+  seen Del4), so training now uses log-uniform scale jitter of 0.75-1.33, per-channel gain (white
+  balance), saturation, exposure and occasional blur. The before/after numbers are in
+  VIDEO_EVALUATION.md.
+- **Operating threshold chosen on other clips.** The score above which a detection counts (and can
+  start a track) is chosen per held-out clip as the value with the best two-wheeler F1 on the *other*
+  clips, each scored by its own held-out model, so no clip's threshold is tuned on that clip. The
+  shipped model uses the value that is best over all three.
 - **No tiling needed.** At 1080p the whole frame fits in 4 GB of VRAM in half precision at stride 2, so
   SAHI-style slicing (which exists to stop 4K frames from being downscaled) would only add seams.
-  Training uses 512 px crops.
+  Training uses 512 px crops. Frames are uploaded as 8-bit and normalised on the GPU.
 
 ### 3.3 Tracking
 ByteTrack-style two-stage association (Zhang et al., 2022, implemented here, not imported): a
 constant-velocity Kalman filter per track **in metres** (so gates are physical: a motorcycle cannot
 move 3 m in 33 ms), high-score detections associated first, low-score detections then offered to the
-remaining tracks, class-aware distance gates, and lost tracks kept for up to 1.5 s so a vehicle passing
+remaining *confirmed* tracks (a new track must earn confirmation from high-score hits: otherwise road
+texture on a verge, which gives dense low-score peaks, confirmed tracks born from one stray
+high-score blip; measured on the saved detections at threshold 0.30, this removes 22 of 195 video
+tracks and 11 % of the false positives on NDA, and raises Del4's MOTA from 0.69 to 0.72; most of NDA's
+remaining false positives are detections above the threshold, see VIDEO_EVALUATION.md),
+class-aware distance gates, and lost tracks kept for up to 1.5 s so a vehicle passing
 under a tree or a sign keeps its id. Stationary vehicles are not a special case because the detector
 sees them (unlike background subtraction). Variable frame gaps are handled by using the real dt.
 

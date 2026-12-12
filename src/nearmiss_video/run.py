@@ -35,6 +35,7 @@ DEFAULT_WEIGHTS = WORK / "models" / "holdout_none.pt"
 # a frame is a repeat of the previous one when fewer than this share of pixels changed by > 8 grey levels
 # (quarter resolution); measured on the sample clips: repeats <= 0.0004, new frames >= 0.010
 REPEAT_SHARE = 0.002
+FAST_MIN_GAP_S = 0.09  # --fast: keep frames at least this far apart (about 11 per second)
 
 
 # --------------------------------------------------------------------------------- calibration
@@ -160,7 +161,7 @@ def process_chunk(video_path, t0, t1, stab, det, over, roi, fast, timers) -> dic
         prev = sm
         if rep:
             n_repeat += 1
-        if rep or t - t_last < (0.09 if fast else 0.0):
+        if rep or t - t_last < (FAST_MIN_GAP_S if fast else 0.0):
             continue
         t_last = t
         now = time.perf_counter()

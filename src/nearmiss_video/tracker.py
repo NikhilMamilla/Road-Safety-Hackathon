@@ -33,7 +33,10 @@ GATE_M = {
 
 @dataclass
 class TrackerConfig:
-    high: float = 0.45  # detections at or above: first-stage association and track birth
+    # detections at or above: first-stage association and track birth. 0.30 is the best mean
+    # two-wheeler F1 over the three clips' held-out sweeps (docs/VIDEO_EVALUATION.md); a new site
+    # should set its own from a short labelled sample
+    high: float = 0.30
     low: float = 0.15  # detections in [low, high): second stage only
     n_init: int = 3  # hits before a track is confirmed
     max_lost_s: float = 1.5

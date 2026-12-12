@@ -59,12 +59,15 @@ two pairs.
 - The Del2 sample clip shows both carriageways at once. Aligning the clip to DEL3 alone gives a clock
   offset of 634.7 s; the media player visible in the clip reads 10:34 (634 s) at its first frame. Both
   directions are drawn correctly with that one offset and one transform (see VIDEO_EVALUATION.md).
-- DEL4 and DEL5 each start at y ~ 0 (separate frames), so for them it is still open.
-**Why it matters.** The site ranking treats six sites; DEL2 and DEL3 (and NDA_1 and NDA_2) are the two
-directions of one road at the same time, not independent sites. The ranking table and the "only DEL2 and
+- DEL4 and DEL5 have separate coordinate frames (each starts at y ~ 0), but the Del4 sample clip
+  shows both carriageways, and aligning it to each file independently gives clip starts of 1247.82 s
+  (DEL4) and 1247.80 s (DEL5) with scales within 0.2 %: the same recording, filmed at the same time.
+**Why it matters.** The site ranking treats six sites; DEL2 and DEL3 (and NDA_1 and NDA_2, and DEL4
+and DEL5) are the two directions of one road at the same time, not independent sites. The ranking table and the "only DEL2 and
 DEL3 are clearly separate" sentence should say so.
 **Proposal.** Replace the "Same-length recordings" paragraph in DATA.md with the evidence above, and
-add to LIMITATIONS item 3: "DEL2/DEL3 and NDA_1/NDA_2 are the two directions of one recording each."
+add to LIMITATIONS item 3: "DEL2/DEL3, DEL4/DEL5 and NDA_1/NDA_2 are the two directions of one
+recording each."
 
 ## CR-7 Paper statistics: check the column alignment before quoting
 Text extraction of arXiv:2512.11898 Table 2 places "11.22 km/h" next to the label DEL_3, but the DEL3
