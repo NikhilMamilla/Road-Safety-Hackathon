@@ -59,7 +59,7 @@ Status key: **done** · **partial** · **todo** · **?** (unclear on the officia
 | Item | Status | Notes |
 |---|---|---|
 | Engine, contract JSON, sample data | done | Committed. CI runs the tests. |
-| Six-site results release | done | `results-v1` is published. `results-v2` follows once the counterfactual run finishes (schema 1.1.0). |
+| Six-site results release | done | `results-v2` is published (schema 1.1.0, with the counterfactual). It supersedes `results-v1`. |
 | Counterfactual on each site's top hotspot | done | See [COUNTERFACTUAL.md](COUNTERFACTUAL.md). |
 | Two-wheeler width sweep | done | [VALIDATION.md](VALIDATION.md) |
 | Manual labels: model-assisted first pass (A) | done | `data/labels/labels_A.csv`. Not ground truth. |

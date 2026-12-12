@@ -5,8 +5,8 @@ import { dirname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
 
-const URL_ = 'https://github.com/NikhilMamilla/Road-Safety-Hackathon/releases/download/results-v1/nearmiss-results-v1.zip'
-const SHA256 = '3a81baea23f122e283a09fd0cef57c748c92ef89bff8a1b4033d5ab30efbad3b'
+const URL_ = 'https://github.com/NikhilMamilla/Road-Safety-Hackathon/releases/download/results-v2/nearmiss-results-v2.zip'
+const SHA256 = '2eb91bc37f83120fc2b6d568fc91de8e523d90e96f8bc0ca712b51fd63984b46'
 const dest = join(dirname(fileURLToPath(import.meta.url)), '../../data/results_release')
 
 if (!existsSync(join(dest, 'results/sites.json'))) {
