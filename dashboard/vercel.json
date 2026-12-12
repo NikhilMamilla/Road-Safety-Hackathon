@@ -1,0 +1,6 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build:release",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/((?!data/|assets/).*)", "destination": "/index.html" }]
+}
