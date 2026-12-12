@@ -13,3 +13,7 @@ build/
 dist/
 **/robustness_cache/
 !data/sample/results/
+
+# downloaded release results and browser-tool scratch
+data/results_release/
+.playwright-cli/
