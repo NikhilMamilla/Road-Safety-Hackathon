@@ -59,6 +59,19 @@ def test_stationary_vehicle_and_isolated_false_positives():
     assert tracks[0].vtype == "bus"
 
 
+def test_low_score_texture_cannot_confirm_a_track():
+    """One high-score blip on a textured verge, then dense low-score peaks around it: no track."""
+    rng = np.random.default_rng(3)
+    scenes = []
+    for k, t in enumerate(_frame_times(6)):
+        xy = list(np.array([20.0, 8.0]) + rng.normal(0, 0.6, (6, 2)))  # texture: 6 weak peaks near one spot
+        sc = list(rng.uniform(0.15, 0.4, 6))
+        if k == 10:
+            sc[0] = 0.5  # the single blip above the high threshold
+        scenes.append((t, xy, ["car"] * 6, sc))
+    assert _run(scenes) == []
+
+
 def test_class_by_score_weighted_vote():
     scenes = [(0.033 * i, [(i * 0.3, 0)], ["car" if i % 3 else "three_wheeler"], [0.9]) for i in range(60)]
     assert _run(scenes)[0].vtype == "car"

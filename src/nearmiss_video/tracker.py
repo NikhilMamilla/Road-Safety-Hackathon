@@ -138,7 +138,10 @@ class Tracker:
             self._update(self.tracks[i], t, det_xy[k], det_cls[k], det_score[k])
         used_hi = {j for _, j in m1}
 
-        rest = [i for i in range(len(self.tracks)) if i not in used_t]
+        # low-score detections only extend confirmed tracks: a tentative track must earn its
+        # confirmation from high-score hits, or texture on verges and footpaths (dense low-score
+        # peaks) confirms a track born from a single high-score blip
+        rest = [i for i in range(len(self.tracks)) if i not in used_t and self.tracks[i].confirmed]
         m2 = self._match(
             [self.tracks[i] for i in rest], [preds[i] for i in rest], det_xy[lo], [det_cls[i] for i in lo], t
         )

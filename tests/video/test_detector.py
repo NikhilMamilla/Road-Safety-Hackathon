@@ -6,7 +6,15 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("torchvision")
 
-from nearmiss_video.detector import STRIDE, build_model, decode, focal_loss, make_targets, to_tensor  # noqa: E402
+from nearmiss_video.detector import (  # noqa: E402
+    STRIDE,
+    Detector,
+    build_model,
+    decode,
+    focal_loss,
+    make_targets,
+    to_tensor,
+)
 from nearmiss_video.labels import CLASSES  # noqa: E402
 
 
@@ -69,3 +77,13 @@ def test_model_shapes_and_padding():
     with torch.inference_mode():
         hm, off = m(x)
     assert hm.shape == (1, len(CLASSES), 48, 80) and off.shape == (1, 2, 48, 80)
+
+
+def test_device_preparation_matches_to_tensor():
+    rng = np.random.default_rng(0)
+    frame = rng.integers(0, 256, (70, 90, 3), dtype=np.uint8)
+    det = Detector(None, device="cpu")
+    a = det.prepare([frame])
+    b = to_tensor(frame)
+    assert a.shape == b.shape == (1, 3, 96, 96)
+    assert torch.allclose(a, b, atol=1e-5)

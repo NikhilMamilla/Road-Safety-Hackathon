@@ -167,15 +167,26 @@ class Detector:
         self.model.to(self.device).eval()
         if self.half:
             self.model.half()
+        if self.device.type == "cuda":
+            torch.backends.cudnn.benchmark = True  # one frame size per video: tune the kernels once
+        dt = torch.float16 if self.half else torch.float32
+        self._mean = torch.tensor(MEAN, dtype=dt, device=self.device).view(1, 3, 1, 1)
+        self._std = torch.tensor(STD, dtype=dt, device=self.device).view(1, 3, 1, 1)
         self.threshold = threshold
+
+    def prepare(self, bgr_frames: list[np.ndarray]):
+        """Same result as to_tensor, but the uint8 frames are uploaded and normalised on the device."""
+        torch = _torch()
+        h, w = bgr_frames[0].shape[:2]
+        x = torch.from_numpy(np.stack(bgr_frames)).to(self.device)  # B,H,W,3 uint8 BGR
+        x = x.flip(-1).permute(0, 3, 1, 2).to(self._mean.dtype).div_(255.0)
+        x = (x - self._mean) / self._std
+        return torch.nn.functional.pad(x, (0, (-w) % 32, 0, (-h) % 32))
 
     def __call__(self, bgr_frames: list[np.ndarray]) -> list[np.ndarray]:
         torch = _torch()
-        x = torch.cat([to_tensor(f) for f in bgr_frames]).to(self.device)
-        if self.half:
-            x = x.half()
         with torch.inference_mode():
-            hm, off = self.model(x)
+            hm, off = self.model(self.prepare(bgr_frames))
         res = []
         for i, f in enumerate(bgr_frames):
             d = decode(hm[i : i + 1], off[i : i + 1], self.threshold)
