@@ -219,7 +219,10 @@ VIDEO_EVALUATION.md.
   tens of minutes), so this is reported as what it is. To answer the real question, whether this level
   of error would preserve the ranking over a full recording, the measured error rates (missed
   detections, position noise, ID switches) are injected into the full-length reference trajectories
-  and the engine is re-run. That is labelled a simulation calibrated on measured errors.
+  and the engine is re-run. That is labelled a simulation calibrated on measured errors. Result
+  (`docs/VIDEO_EVALUATION.md` section 5.2): hotspot cells within a site partly survive, but the
+  per-1,000-two-wheelers rate does not. Noise inflates it, fragmentation deflates it, and the site
+  ranking changes.
 - Failure cases with frames in `docs/video_failure_cases/`.
 
 ## 6. Alternatives considered and rejected
