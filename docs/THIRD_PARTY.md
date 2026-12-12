@@ -1,4 +1,21 @@
-# Third-party components (video pipeline and API)
+# Third-party software and assets
+
+## Dashboard and deck
+
+| Name | Version | Licence | Use |
+|---|---|---|---|
+| react, react-dom | 19.3.1 | MIT | Dashboard UI |
+| react-router | 8.5.4 | MIT | Pages and URL state |
+| @fontsource/inter, inter-tight, jetbrains-mono, instrument-serif | 5.3.1 | OFL-1.1 | Self-hosted fonts |
+| vite, @vitejs/plugin-react | 8.4.2, 6.3.1 | MIT | Build |
+| typescript | 7.0.2 | Apache-2.0 | Type checking |
+| vitest, @testing-library/react, jsdom | 5.1.2, 16.3.3, 29.1.1 | MIT | Tests |
+| @playwright/test | 1.66.0 | Apache-2.0 | Browser smoke test and screenshots |
+| fflate | 0.8.4 | MIT | Unzip the results release in hosted builds |
+| @types/react, @types/react-dom, @types/node | 19.3.3, 19.3.0, 26.6.12 | MIT | Types |
+| python-pptx | 1.0.2 | MIT | Builds the pitch deck |
+
+## Video pipeline and API
 
 Only components added by `src/nearmiss_video/` and `api/` are listed; the engine's own dependencies
 are in `pyproject.toml`. Versions are the ones the measurements were made with.
@@ -18,7 +35,7 @@ are in `pyproject.toml`. Versions are the ones the measurements were made with.
 | python-multipart | 0.0.34 | Apache-2.0 | file uploads in `api/` |
 | httpx | 0.29.0 | BSD-3-Clause | API test client and `api/loadtest.py` |
 
-## Data
+### Data
 
 | Name | Licence | Use |
 |---|---|---|
@@ -28,7 +45,7 @@ are in `pyproject.toml`. Versions are the ones the measurements were made with.
 The trained detector weights are derived from these CC BY 4.0 data and carry the same attribution
 requirement. They are not committed (size); `python -m nearmiss_video.train` rebuilds them.
 
-## Methods credited
+### Methods credited
 
 - ByteTrack association logic: Y. Zhang et al., "ByteTrack: Multi-Object Tracking by Associating Every
   Detection Box", ECCV 2022. Re-implemented here; no code copied.
@@ -36,7 +53,10 @@ requirement. They are not committed (size); `python -m nearmiss_video.train` reb
   Re-implemented here; no code copied.
 - Umeyama similarity estimation: S. Umeyama, IEEE TPAMI 13(4), 1991.
 
-## Rejected for licence reasons
+### Rejected for licence reasons
 
 - Ultralytics YOLO (AGPL-3.0).
 - Weights trained on VisDrone, UAVDT or DOTA (non-commercial dataset terms).
+
+Dataset reference: Ali, Rao, Bhaskar, Chatterjee, *Microscopic Vehicle Trajectories from Heterogeneous and
+Area-Based Traffic*, Zenodo, arXiv:2512.11898, CC BY 4.0.

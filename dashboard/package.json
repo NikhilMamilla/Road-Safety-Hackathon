@@ -1,0 +1,40 @@
+{
+  "name": "nearmiss-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "predev": "npm run data",
+    "dev": "vite",
+    "prebuild": "npm run data",
+    "build": "tsc --noEmit && vite build",
+    "build:release": "node scripts/fetch-release.mjs && npm run build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "contrast": "node scripts/contrast.mjs",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/inter-tight": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fflate": "^0.8.4",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
