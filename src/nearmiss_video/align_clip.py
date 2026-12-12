@@ -21,6 +21,8 @@ from nearmiss_video.clips import CLIPS
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "data" / "raw" / "video_work"
+# a coarse peak whose runner-up (> 5 s away) reaches this share of it is not a unique answer
+AMBIGUOUS_RATIO = 0.85
 
 
 def points_by_frame(blobs: np.ndarray, sel: np.ndarray | None = None) -> list[tuple[float, np.ndarray]]:
@@ -185,8 +187,19 @@ def main(argv: list[str] | None = None) -> None:
             if clip.shared_frame:
                 cons = consistency(a, b)
                 print(f"  consistency {clip.gt_sites}: {json.dumps(cons)}", flush=True)
-                comb = align_combined(body, gts, per_site, log=lambda m: print(m, flush=True))
-                comb.update(clip=c, consistency_between_sites=cons)
+                anchor = min(per_site, key=lambda s: per_site[s]["coarse_runner_up_ratio"])
+                ambiguous = [s for s, r in per_site.items() if r["coarse_runner_up_ratio"] > AMBIGUOUS_RATIO]
+                print(f"  anchor {anchor}; ambiguous coarse peaks: {ambiguous}", flush=True)
+                start = {anchor: per_site[anchor]}  # the combined fit starts from the clear one
+                comb = align_combined(body, gts, start, log=lambda m: print(m, flush=True))
+                comb.update(
+                    clip=c,
+                    anchor_site=anchor,
+                    ambiguous_sites=ambiguous,
+                    coarse_runner_up_ratio={s: r["coarse_runner_up_ratio"] for s, r in per_site.items()},
+                    consistency_between_independent_fits=cons if not ambiguous else None,
+                    note="both direction files share one frame and clock; the fit uses both directions at once",
+                )
                 (WORK / c / "align_combined.json").write_text(json.dumps(comb, indent=1), encoding="utf-8")
             else:
                 print(f"  t_offset difference {a['t_offset_s'] - b['t_offset_s']:.3f} s", flush=True)

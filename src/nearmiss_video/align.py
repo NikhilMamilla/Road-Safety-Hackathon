@@ -212,6 +212,7 @@ def xt_search(
     cnt = int(np.ceil((g["t"].max() - ct0) / dt)) + 1
     C = _blur(_xt_image(g["t"].to_numpy(), g["x"].to_numpy(), ct0, cnt, cx0, cnx, dt, dx))
     C2 = C**2
+    local = {}  # window sums of C and C^2 per video-image shape (Pearson normalisation)
 
     vt = blobs[:, 1]
     vt0 = float(vt.min())
@@ -233,9 +234,15 @@ def xt_search(
                 nv = np.linalg.norm(V)
                 if nv == 0 or vnx >= cnx + vnx - 1:
                     continue
-                num = fftconvolve(C, V[::-1, ::-1], mode="full")
-                den = np.sqrt(np.clip(fftconvolve(C2, np.ones_like(V), mode="full"), 1e-9, None)) * nv
-                ncc = num / den
+                num = fftconvolve(C, V[::-1, ::-1], mode="full")  # V is zero-mean: mean of C cancels
+                if V.shape not in local:
+                    ones = np.ones_like(V)
+                    s1 = fftconvolve(C, ones, mode="full")
+                    s2 = fftconvolve(C2, ones, mode="full")
+                    # variance of the CSV window, not its energy: in dense traffic the x-t image is
+                    # filled almost everywhere, and an energy normaliser makes every placement look alike
+                    local[V.shape] = np.sqrt(np.clip(s2 - s1**2 / V.size, 1e-9, None))
+                ncc = num / (local[V.shape] * nv)
                 # only placements where the video window lies inside the recording in time
                 ncc[: vnt - 1, :] = -np.inf
                 ncc[cnt:, :] = -np.inf

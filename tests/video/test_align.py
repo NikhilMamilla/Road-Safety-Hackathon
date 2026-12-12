@@ -72,6 +72,17 @@ def test_xt_search_finds_time_offset_and_scale():
     assert best.score > 1.3 * best.second  # a clear peak
 
 
+def test_xt_search_in_dense_traffic():
+    """Dense, slow traffic fills the x-t image almost everywhere; the peak must still be clear."""
+    gt = traffic(400, seed=8, n_lanes=6)
+    true_offset = 97.6
+    blobs = video_points(gt, true_offset, duration_s=15.0)
+    dirs = AL.blob_direction(blobs)
+    best = AL.xt_search(blobs, dirs, gt, np.arange(8.0, 12.01, 0.5))[0]
+    assert best.t_offset == pytest.approx(true_offset, abs=0.4)
+    assert best.score > 1.2 * best.second
+
+
 def test_refinement_recovers_similarity_and_fine_time():
     gt = traffic(400, seed=6)
     true_offset = 150.27
