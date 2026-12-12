@@ -25,6 +25,7 @@ from nearmiss.config import Config, load_config
 from nearmiss.conflicts import detect_conflicts
 from nearmiss.exposure import SERIOUS_MODERATE
 from nearmiss.schema import validate_tracks
+from nearmiss.sensitivity import config_hash
 
 log = logging.getLogger(__name__)
 LABEL = "model-based first-order estimate, not an observed effect"
@@ -159,13 +160,22 @@ def _boot_ci(base: np.ndarray, cf: np.ndarray, n_boot: int, seed: int) -> list[f
 
 
 def top_hotspot_counterfactual(
-    tracks: pd.DataFrame, events: pd.DataFrame, cells: pd.DataFrame, cell_m: float, cfg: Config, site: str = ""
+    tracks: pd.DataFrame,
+    events: pd.DataFrame,
+    cells: pd.DataFrame,
+    cell_m: float,
+    cfg: Config,
+    site: str = "",
+    checkpoint_dir: Path | None = None,
 ) -> dict:
     """Speed caps in the zone around the rank-1 hotspot cell, under footprint scales 0.8/1.0/1.2. JSON-ready.
 
     `events` are the pipeline's events (any pair set; only two-wheeler serious+moderate are counted), `cells`
     the hotspot table with x_min, y_min, rank. Detection is re-run only on tracks within SUBSET_RADIUS_M of the
     zone; `subset_check` compares the subset's baseline count in the cell with the full run's.
+    With `checkpoint_dir`, each finished scenario is saved there and reused on a rerun (a scenario takes
+    10-20 min on the largest site, so a crash must not lose the others); a file is reused only if its key
+    (config, cell, cap speed, scale, fraction) matches.
     """
     dt, rc = cfg.resample.dt, cfg.reliability
     top = cells[cells["rank"] == 1]
@@ -182,42 +192,56 @@ def top_hotspot_counterfactual(
     n_blocks = max(1, int(np.ceil((float(tracks["t"].max()) - t0) / rc.block_s)))
     full_in_cell = len(_in(_sm_tw(events), cell))
 
-    scenarios, subset_in_cell = [], None
+    scenarios = []
+    ck = Path(checkpoint_dir) if checkpoint_dir else None
+    if ck:
+        ck.mkdir(parents=True, exist_ok=True)
     for scale in FOOTPRINT_SCALES:
         c2 = cfg.with_overrides({"pairs": {"all_pairs": False}, "metrics": {"footprint_scale": scale}})
-        base = _sm_tw(detect_conflicts(sub, c2))
-        if scale == 1.0:
-            subset_in_cell = len(_in(base, cell))
-        b_cell, b_zone = _in(base, cell), _in(base, zone)
+        base = b_cell = b_zone = None  # computed on the first scenario of this scale that is not checkpointed
         for frac in CAP_FRACTIONS:
             cap_ms = frac * p85
+            key = [config_hash(cfg), site, list(cell), round(cap_ms, 9), scale, frac, t0, n_blocks]
+            f = ck / f"cf_{scale:.1f}_{frac:.1f}.json" if ck else None
+            if f is not None and f.exists():
+                saved = json.loads(f.read_text(encoding="utf-8"))
+                if saved["key"] == key:
+                    scenarios.append(saved["scenario"])
+                    log.info("%s scale %.1f cap %.0f%%: reused checkpoint", site, scale, 100 * frac)
+                    continue
+            if base is None:
+                base = _sm_tw(detect_conflicts(sub, c2))
+                b_cell, b_zone = _in(base, cell), _in(base, zone)
             capped = cap_speeds(sub, zone, cap_ms, dt)
             cf = _sm_tw(detect_conflicts(capped, c2))
             a_cell, a_zone = _in(cf, cell), _in(cf, zone)
             slowed = sub.groupby("track_id")["t"].max() != capped.groupby("track_id")["t"].max()
             bc, ac = (_block_counts(e, t0, rc.block_s, n_blocks) for e in (b_cell, a_cell))
             bz, az = (_block_counts(e, t0, rc.block_s, n_blocks) for e in (b_zone, a_zone))
-            scenarios.append(
-                {
-                    "footprint_scale": scale,
-                    "cap_fraction": frac,
-                    "cap_kmh": cap_ms * 3.6,
-                    "n_tracks_slowed": int(slowed.sum()),
-                    "observed_in_cell": len(b_cell),
-                    "counterfactual_in_cell": len(a_cell),
-                    "change_in_cell": len(a_cell) - len(b_cell),
-                    "change_in_cell_ci95": _boot_ci(bc, ac, rc.n_boot, rc.seed),
-                    "pct_change_in_cell": 100 * (len(a_cell) - len(b_cell)) / len(b_cell) if len(b_cell) else None,
-                    "observed_in_zone": len(b_zone),
-                    "counterfactual_in_zone": len(a_zone),
-                    "change_in_zone": len(a_zone) - len(b_zone),
-                    "change_in_zone_ci95": _boot_ci(bz, az, rc.n_boot, rc.seed),
-                    "observed_subset": len(base),
-                    "counterfactual_subset": len(cf),
-                }
-            )
+            scenario = {
+                "footprint_scale": scale,
+                "cap_fraction": frac,
+                "cap_kmh": cap_ms * 3.6,
+                "n_tracks_slowed": int(slowed.sum()),
+                "observed_in_cell": len(b_cell),
+                "counterfactual_in_cell": len(a_cell),
+                "change_in_cell": len(a_cell) - len(b_cell),
+                "change_in_cell_ci95": _boot_ci(bc, ac, rc.n_boot, rc.seed),
+                "pct_change_in_cell": 100 * (len(a_cell) - len(b_cell)) / len(b_cell) if len(b_cell) else None,
+                "observed_in_zone": len(b_zone),
+                "counterfactual_in_zone": len(a_zone),
+                "change_in_zone": len(a_zone) - len(b_zone),
+                "change_in_zone_ci95": _boot_ci(bz, az, rc.n_boot, rc.seed),
+                "observed_subset": len(base),
+                "counterfactual_subset": len(cf),
+            }
+            scenarios.append(scenario)
+            if f is not None:
+                f.write_text(json.dumps({"key": key, "scenario": scenario}), encoding="utf-8")
             log.info("%s scale %.1f cap %.0f%%: cell %d -> %d", site, scale, 100 * frac, len(b_cell), len(a_cell))
 
+    # the subset's baseline count in the cell at scale 1.0 is the same in every scenario of that scale
+    subset_in_cell = next(s["observed_in_cell"] for s in scenarios if s["footprint_scale"] == 1.0)
     prim = next(s for s in scenarios if (s["cap_fraction"], s["footprint_scale"]) == PRIMARY)
     return {
         "schema_version": X.SCHEMA_VERSION,

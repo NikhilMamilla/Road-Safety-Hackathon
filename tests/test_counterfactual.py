@@ -68,3 +68,26 @@ def test_old_1_0_0_documents_still_validate():
            k: 0 for k in ("observed_all", "counterfactual_all", "change_all", "observed_in_zone",
                           "counterfactual_in_zone", "change_in_zone")}}
     X.validate("counterfactual", doc)
+
+
+def test_checkpoint_reuses_finished_scenarios_and_matches_a_fresh_run(cfg, tmp_path, monkeypatch):
+    import nearmiss.counterfactual as cf_mod
+    from nearmiss.conflicts import detect_conflicts
+    from nearmiss.hotspots import hotspot_cells
+
+    tr = approach()
+    ev = detect_conflicts(tr, cfg.with_overrides({"pairs": {"all_pairs": True}}))
+    cells, grid = hotspot_cells(ev, tr, cfg.hotspots, cfg.metrics.lateral.close_pass_lateral_m, cfg.resample.dt)
+    first = cf_mod.top_hotspot_counterfactual(tr, ev, cells, grid.cell, cfg, "SYN", tmp_path)
+    assert len(list(tmp_path.glob("cf_*.json"))) == len(first["scenarios"])
+
+    def boom(*a, **k):
+        raise AssertionError("detection re-run although every scenario is checkpointed")
+
+    monkeypatch.setattr(cf_mod, "detect_conflicts", boom)
+    again = cf_mod.top_hotspot_counterfactual(tr, ev, cells, grid.cell, cfg, "SYN", tmp_path)
+    assert again == first
+    # a checkpoint made under a different key (here: a different site) is not reused
+    monkeypatch.undo()
+    other = cf_mod.top_hotspot_counterfactual(tr, ev, cells, grid.cell, cfg, "OTHER", tmp_path)
+    assert other["site"] == "OTHER"

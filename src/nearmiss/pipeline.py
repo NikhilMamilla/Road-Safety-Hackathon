@@ -116,7 +116,7 @@ def run_site(
         sens, sens_runtime = X.not_run(site, "run with --with-robustness"), {}
 
     if with_counterfactual:
-        cf = top_hotspot_counterfactual(tracks, events, cells, grid.cell, cfg, site)
+        cf = top_hotspot_counterfactual(tracks, events, cells, grid.cell, cfg, site, out / "cf_checkpoint")
         tm("counterfactual")
 
     quality = X.quality_doc(site, tracks, cfg)
