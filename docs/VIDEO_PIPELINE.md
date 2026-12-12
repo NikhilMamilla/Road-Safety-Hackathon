@@ -139,9 +139,12 @@ pixel-to-metre similarity. Found from the data in three steps (`nearmiss_video/a
    and DEL5), they still show one image, so one scale is imposed: the one that maximises the summed
    vote of both files. Opposite traffic trades time against scale in opposite directions, so the sum
    has one peak where each file alone has a ridge.
-4. **Tilt and lens** (`fit_image_terms`). Two perspective terms and one radial term per clip, fitted
-   by robust least squares (Huber) jointly with each file's similarity, re-pairing points at shrinking
-   gates (6 m to 1 m). Shared-frame clips fit them on both directions at once, starting from the file
+4. **Tilt, lens and aspect** (`fit_image_terms`). Two perspective terms, one radial term and one
+   aspect term (a different scale across than along the frame) per clip, fitted by robust least
+   squares (Huber) jointly with each file's similarity, re-pairing points at shrinking gates (6 m to
+   1 m). The aspect term came out with different signs on different clips (table below), so it is an
+   empirical correction, not one physical cause; without it, lateral errors reached about 1.5 m across
+   Del2's carriageways. Shared-frame clips fit them on both directions at once, starting from the file
    with the clearer coarse peak, so a file with an ambiguous fit of its own cannot bias them.
 5. **Refinement.** Mutual nearest neighbours between video points and reference positions at the
    matched instant, a robust (Huber-weighted) similarity fit with shrinking gates, then a fine search
@@ -168,6 +171,27 @@ off are dropped: overlays across the full frame width are the check that showed 
 check (step 6) would have caught the first failure automatically. Final numbers for all six
 files are in VIDEO_EVALUATION.md.
 
+**Final alignments** (from `data/raw/video_work/<clip>/align_*.json`; a clip whose two files share a
+frame is fitted once on both):
+
+| Clip | Reference file(s) | Clip starts at (s of file) | Rate | px/m at centre | Tilt p1 / p2 | Lens k1 | Aspect | Median residual (m) | RMSE (m) | Matched points | Coverage within 1 m |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Del2 | DEL2+DEL3 | 634.63 | 1.0000 | 11.03 | +0.002 / -0.076 | -0.004 | +0.097 | 0.39 | 0.50 | 45,676 | 0.48 |
+| Del4 | DEL4 | 1247.82 | 1.0000 | 10.14 | +0.111 / -0.106 | -0.009 | -0.198 | 0.20 | 0.34 | 6,135 | 0.64 |
+| Del4 | DEL5 | 1247.80 | 1.0000 | 10.13 | +0.111 / -0.106 | -0.009 | -0.198 | 0.30 | 0.42 | 3,980 | 0.63 |
+| NDA | NDA_1+NDA_2 | 934.83 | 0.9925 | 12.04 | +0.012 / -0.066 | -0.007 | +0.062 | 0.33 | 0.45 | 10,883 | 0.79 |
+
+Independent checks: Del2's start (634.6 s) matches the media player's clock visible in the clip
+(00:10:34 = 634 s); DEL4 and DEL5, fitted with separate similarities, agree on the start to 0.02 s
+and on the scale to 0.2 %; NDA_1 and NDA_2 fitted separately agreed on the start to 0.2 s and on the
+scale to 1 %. Median residuals binned along the frame (160-240 px bins) are within about 2 px
+(0.2 m) in every bin after the fit; with a plain similarity they reached 5 px (Del2), 8 px (NDA) and
+more than 26 px on Del4 (the binning uses a 3 m matching gate, which drops larger errors; overlays
+showed up to about 100 px). Binned across the frame they are within about 2.5 px where most vehicles are, and up to
+5 px (Del2) and 9 px (NDA, about 0.75 m) in the outermost bins, which hold service-road and roadside
+points near the image edge. Residuals are against the
+moving-blob points used for the fit, not against the detector: detector accuracy is in
+VIDEO_EVALUATION.md.
 ## 5. Evaluation plan (all against the published trajectories, on the aligned clips)
 
 - Detection precision and recall by vehicle type (two-wheelers separately), class-aware centre gates,

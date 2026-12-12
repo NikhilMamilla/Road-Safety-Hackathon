@@ -195,7 +195,7 @@ def align_combined(body: np.ndarray, gts: dict[str, pd.DataFrame], start: dict, 
     gti = AL.GtIndex(combined_gt(gts))
     pbf = points_by_frame(body)
     sims, info = AL.fit_image_terms({"combined": (pbf, gti, al)})
-    log(f"  image terms: k1 {info['k1']:.4f} p1 {info['p1']:.4f} p2 {info['p2']:.4f}")
+    log("  image terms: " + " ".join(f"{k} {info[k]:.4f}" for k in AL.FITTED_IMAGE_TERMS))
     res = finish(pbf, gti, sims["combined"], al.t_offset, log)
     res["fit_points"] = "shadow-free body blobs, both directions"
     res["image_terms"] = info
@@ -275,7 +275,7 @@ def main(argv: list[str] | None = None) -> None:
         # separate frames (or one file): image terms shared by the files, each keeps its similarity
         fits = {s: (stages[s].pbf, stages[s].gti, AL.Alignment.from_dict(per_site[s])) for s in per_site}
         sims, info = AL.fit_image_terms(fits)
-        print(f"  image terms: k1 {info['k1']:.4f} p1 {info['p1']:.4f} p2 {info['p2']:.4f}", flush=True)
+        log("  image terms: " + " ".join(f"{k} {info[k]:.4f}" for k in AL.FITTED_IMAGE_TERMS))
         for site in per_site:
             pbf, gti, al = fits[site]
             print(f"{c} -> {site}: refine with image terms", flush=True)

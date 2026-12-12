@@ -162,17 +162,17 @@ def test_lens_term_round_trip_and_centre():
 
 
 def test_image_terms_round_trip():
-    sim = AL.Similarity(0.1, 0.3, 5.0, -2.0, True, k1=0.05, p1=0.1, p2=-0.04)
+    sim = AL.Similarity(0.1, 0.3, 5.0, -2.0, True, k1=0.05, p1=0.1, p2=-0.04, aspect=-0.06)
     px = np.array([[0.0, 0.0], [1919.0, 1079.0], [960.0, 540.0], [100.0, 900.0]])
     assert np.allclose(sim.to_px(sim.to_m(px)), px, atol=1e-6)
     d = AL.Alignment(sim, 10.0, 1.0, 0.0, 0.0, 0, 0).as_dict()
     back = AL.Alignment.from_dict(d).sim
-    assert (back.k1, back.p1, back.p2) == pytest.approx((0.05, 0.1, -0.04))
+    assert (back.k1, back.p1, back.p2, back.aspect) == pytest.approx((0.05, 0.1, -0.04, -0.06))
 
 
 def test_fit_image_terms_recovers_tilt_and_lens_shared_by_two_files():
     gt_a, gt_b = traffic(400, seed=15, n_lanes=3), traffic(400, seed=16, n_lanes=3)
-    cam = dict(k1=0.04, p1=0.10, p2=0.03)
+    cam = dict(k1=0.04, p1=0.10, p2=0.03, aspect=-0.06)
     # two files in separate metric frames, seen in different bands of one image
     sim_a = AL.Similarity(0.1, 0.01, -12.0, 70.0, True, **cam)
     sim_b = AL.Similarity(0.1, np.pi + 0.01, 180.0, -40.0, True, **cam)
@@ -184,7 +184,8 @@ def test_fit_image_terms_recovers_tilt_and_lens_shared_by_two_files():
         plain, _, _ = AL.refine_similarity(pbf, gti, plain, off, gates_m=(6.0, 4.0, 3.0, 2.0))
         fits[name] = (pbf, gti, AL.Alignment(plain, off, 1.0, 0.0, 0.0, 0, 0))
     sims, info = AL.fit_image_terms(fits)
-    assert (info["k1"], info["p1"], info["p2"]) == pytest.approx((0.04, 0.10, 0.03), abs=0.01)
+    got = tuple(info[k] for k in ("k1", "p1", "p2", "aspect"))
+    assert got == pytest.approx((0.04, 0.10, 0.03, -0.06), abs=0.015)
     corners = np.array([[0, 0], [1919, 1079], [0, 1079], [1919, 0]], float)
     for name, sim in (("a", sim_a), ("b", sim_b)):
         assert np.hypot(*(sims[name].to_m(corners) - sim.to_m(corners)).T).max() < 0.3

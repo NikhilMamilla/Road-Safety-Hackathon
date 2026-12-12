@@ -30,7 +30,7 @@ from scipy.spatial import cKDTree
 
 # ---------------------------------------------------------------------------------------- transform
 
-IMAGE_TERMS = ("k1", "p1", "p2", "cx", "cy", "r_norm")
+IMAGE_TERMS = ("k1", "p1", "p2", "aspect", "cx", "cy", "r_norm")
 
 
 @dataclass
@@ -43,10 +43,15 @@ class Similarity:
     Image-space terms, applied to pixels before the similarity, in coordinates u = (p - c) / r_norm
     about (cx, cy) with r_norm the half diagonal of a 1920 x 1080 frame:
     - `k1`: one-term radial lens model, u <- u * (1 + k1 |u|^2);
+    - `aspect`: a different scale across (y) than along (x) the frame, applied first,
+      u_y <- u_y * (1 + aspect). Fitted per clip it came out at +0.10 (Del2), +0.06 (NDA) and -0.20
+      (Del4), so it is an empirical correction (screen recording, the reference's own lateral scale),
+      not one physical stretch;
     - `p1`, `p2`: perspective of a camera tilted slightly off vertical, u <- u / (1 + p1 u_x + p2 u_y).
-    Together with the similarity this is a homography plus radial distortion. The published
+    Together with the similarity this is a homography (without shear) plus radial distortion. The published
     trajectories were extracted from corrected frames, the clips are raw: on Del4 a plain similarity
-    left errors of up to about 10 m at the frame edges. All zero is the plain similarity.
+    left errors of up to about 10 m at the frame edges and lateral errors of up to about 1.5 m on Del2.
+    All zero is the plain similarity.
     """
 
     scale: float
@@ -57,6 +62,7 @@ class Similarity:
     k1: float = 0.0
     p1: float = 0.0
     p2: float = 0.0
+    aspect: float = 0.0
     cx: float = 960.0
     cy: float = 540.0
     r_norm: float = 1101.45
@@ -69,7 +75,7 @@ class Similarity:
 
     @property
     def has_image_terms(self) -> bool:
-        return bool(self.k1 or self.p1 or self.p2)
+        return bool(self.k1 or self.p1 or self.p2 or self.aspect)
 
     def undistort(self, px: np.ndarray) -> np.ndarray:
         """Raw pixels -> lens- and tilt-corrected pixels (the space the similarity acts on)."""
@@ -78,6 +84,8 @@ class Similarity:
             return px
         c = np.array([self.cx, self.cy])
         u = (px - c) / self.r_norm
+        if self.aspect:
+            u = u * np.array([1.0, 1.0 + self.aspect])
         if self.k1:
             u = u * (1.0 + self.k1 * (u**2).sum(1, keepdims=True))
         if self.p1 or self.p2:
@@ -98,6 +106,8 @@ class Similarity:
             for _ in range(30):
                 u = v / (1.0 + self.k1 * (u**2).sum(1, keepdims=True))
             v = u
+        if self.aspect:
+            v = v / np.array([1.0, 1.0 + self.aspect])
         return c + v * self.r_norm
 
     def to_m(self, px: np.ndarray) -> np.ndarray:
@@ -109,7 +119,8 @@ class Similarity:
 
     def with_lens(self, other: Similarity) -> Similarity:
         """This similarity with `other`'s image-space (lens and tilt) terms."""
-        return replace(self, k1=other.k1, p1=other.p1, p2=other.p2, cx=other.cx, cy=other.cy, r_norm=other.r_norm)
+        terms = {k: getattr(other, k) for k in IMAGE_TERMS}
+        return replace(self, **terms)
 
     @property
     def px_per_m(self) -> float:
@@ -545,6 +556,9 @@ def refine_similarity(
     return sim, src, dst
 
 
+FITTED_IMAGE_TERMS = ("k1", "p1", "p2", "aspect")
+
+
 def fit_image_terms(
     fits: dict,
     gates_m=(6.0, 4.0, 3.0, 2.0, 1.5, 1.0),
@@ -552,34 +566,38 @@ def fit_image_terms(
     frame_step: int = 2,
     bound: float = 0.3,
 ) -> tuple[dict[str, Similarity], dict]:
-    """Lens (k1) and tilt (p1, p2) shared by all files of one clip; each file keeps its own similarity.
+    """Lens, tilt and display stretch shared by all files of one clip; each file keeps its similarity.
 
     `fits`: name -> (points_by_frame, GtIndex, Alignment) with each file's time offset already found.
-    All files of a clip are seen through one camera at one attitude, so the image-space terms are
-    common and the files' different parts of the frame constrain them together. Robust least squares
-    (Huber) over mutual-nearest-neighbour pairs, re-paired at each gate. Returns the new similarities
-    and a record of the fit.
+    All files of a clip are seen through one camera at one attitude and recorded through one screen, so
+    the image-space terms (FITTED_IMAGE_TERMS) are common, and the files' different parts of the frame
+    constrain them together. Robust least squares (Huber) over mutual-nearest-neighbour pairs,
+    re-paired at each gate. Returns the new similarities and a record of the fit.
     """
     from scipy.optimize import least_squares  # noqa: PLC0415
 
     names = list(fits)
+    m = len(FITTED_IMAGE_TERMS)
     first = fits[names[0]][2].sim
-    img = np.array([first.k1, first.p1, first.p2], float)
+    img = np.array([getattr(first, k) for k in FITTED_IMAGE_TERMS], float)
     sims = {s: fits[s][2].sim for s in names}
     history = []
 
+    def terms(v) -> dict:
+        return {k: float(v[j]) for j, k in enumerate(FITTED_IMAGE_TERMS)}
+
     def build(x, i, s):
-        ls, th, tx, ty = x[3 + 4 * i : 7 + 4 * i]
-        return replace(sims[s], scale=float(np.exp(ls)), theta=float(th), tx=float(tx), ty=float(ty),
-                       k1=float(x[0]), p1=float(x[1]), p2=float(x[2]))  # fmt: skip
+        ls, th, tx, ty = x[m + 4 * i : m + 4 + 4 * i]
+        return replace(sims[s], scale=float(np.exp(ls)), theta=float(th), tx=float(tx), ty=float(ty), **terms(x))
 
     for gate in gates_m:
         for _ in range(iters_per_gate):
             pairs = {}
             for s in names:
                 pbf, gti, al = fits[s]
-                cur = replace(sims[s], k1=float(img[0]), p1=float(img[1]), p2=float(img[2]))
-                pairs[s] = _pairs(pbf[::frame_step], gti, cur, al.t_offset, al.rate, gate)[:2]
+                pairs[s] = _pairs(pbf[::frame_step], gti, replace(sims[s], **terms(img)), al.t_offset, al.rate, gate)[
+                    :2
+                ]
             if min(len(p[0]) for p in pairs.values()) < 30:
                 continue
             x0 = np.concatenate(
@@ -593,16 +611,14 @@ def fit_image_terms(
                 )
 
             n = len(x0)
-            lb = np.r_[[-bound] * 3, [-np.inf] * (n - 3)]
-            ub = np.r_[[bound] * 3, [np.inf] * (n - 3)]
+            lb = np.r_[[-bound] * m, [-np.inf] * (n - m)]
+            ub = np.r_[[bound] * m, [np.inf] * (n - m)]
             r = least_squares(resid, x0, loss="huber", f_scale=0.3, bounds=(lb, ub), x_scale="jac", max_nfev=200)
-            img = r.x[:3]
+            img = r.x[:m]
             sims = {s: build(r.x, i, s) for i, s in enumerate(names)}
             res = np.hypot(*resid(r.x).reshape(-1, 2).T)
-            history.append({"gate_m": gate, "pairs": int(len(res)), "median_m": float(np.median(res)),
-                            "k1": float(img[0]), "p1": float(img[1]), "p2": float(img[2])})  # fmt: skip
-    info = {"k1": float(img[0]), "p1": float(img[1]), "p2": float(img[2]), "bound": bound, "history": history}
-    return sims, info
+            history.append({"gate_m": gate, "pairs": int(len(res)), "median_m": float(np.median(res)), **terms(img)})
+    return sims, {**terms(img), "bound": bound, "history": history}
 
 
 def refine_time(
