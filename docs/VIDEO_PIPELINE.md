@@ -1,0 +1,167 @@
+# Video to trajectories: design
+
+Owner: Sathwik. Code: `src/nearmiss_video/` (a separate package that depends on `nearmiss`; the engine
+is not modified). Results of the evaluation are in [VIDEO_EVALUATION.md](VIDEO_EVALUATION.md) once
+measured; this page is the design and the reasons behind it.
+
+## 1. Question
+
+Judges ask "who deploys this, with what input?". The engine needs a tidy trajectory table. Today that
+table comes from trajectories that the dataset authors extracted with commercial software (Data from
+Sky). This pipeline produces the same table from raw top-down video with open components, and
+measures how much worse it is, both as trajectories and as what the engine concludes from them.
+
+## 2. What the input actually is (observed, not assumed)
+
+| | Del2.mp4 | Del4.mp4 | NDA.mp4 |
+|---|---|---|---|
+| resolution | 1920 x 1080 | 1920 x 1080 | 1920 x 1080 |
+| duration, frames | 18.25 s, 548 | 19.23 s, 493 | 18.18 s, 462 |
+| frame gaps (min / median / max) | 16.6 / 33.3 / 50.1 ms | 16.5 / 33.3 / 56.2 ms | 16.7 / 33.4 / 63.8 ms |
+| repeated frames | 3 | 5 | 21 |
+| drift of the view (max corner shift) | 6.2 px | 6.1 px | 10.3 px |
+| trajectory files covering the view | DEL2 + DEL3 | DEL4 + DEL5 | NDA_1 + NDA_2 |
+
+Findings that shaped the design:
+
+1. **The clips are screen recordings of a media player, not drone files.** A mouse cursor is visible in
+   all three, and Del2 shows the player's control bar (file title `M2_Min63`, position 00:10:34 to
+   00:10:52 of a 52:35 file). Consequences: the frame rate is variable (frame index / fps is wrong by
+   up to ~30 ms), some frames repeat, the image has been rescaled from the original 4K-class footage,
+   and screen-fixed overlays must be masked. Every frame therefore carries its decoder timestamp, and
+   the overlay rectangles are listed in `nearmiss_video/clips.py`.
+2. **Each clip shows both carriageways and service roads; each CSV covers one direction.** DEL2
+   (y -17..15 m) and DEL3 (y 15..52 m) share one coordinate frame and meet at y ~ 15 m; NDA_1
+   (y 40..81) and NDA_2 (y -10..40) meet at y = 40. They are the two directions of one recording,
+   which answers the open question in DATA.md for these two pairs. DEL4 and DEL5 each start at y ~ 0,
+   so their frames are separate and the pairing is not confirmed by coordinates. Service-road traffic is
+   in no CSV, so detections there are outside the reference and are excluded by a region mask.
+3. **Which part of the recording is shown is not documented.** The Zenodo record says only "sample
+   video clips of the datasets being released"; the paper (arXiv:2512.11898, read on arxiv.org) does
+   not describe them. The time offset is therefore found from the data (section 4).
+4. **Scale.** 150 m altitude, about 180-200 m of road across 1920 px: about 10 px per metre. A
+   motorcycle is about 20 x 8 px, a car about 45 x 20 px.
+5. **Off-the-shelf detectors do not work on this view.** A COCO-trained Faster R-CNN (torchvision,
+   ResNet-50 FPN v2) on a 1000 x 450 px Del4 crop with about 30 vehicles, at 1x, 2x and 3x upscaling:
+   1 "car" and 5-7 "cell phone" boxes, i.e. 3 of ~30 vehicles found, mostly mislabelled. COCO has
+   almost no nadir imagery.
+
+## 3. Pipeline
+
+```
+video --(decode, true timestamps)--> frames
+      --(stabilise to frame 0: ORB + RANSAC similarity, overlays masked)--> reference pixels
+      --(detector: per-class centre heatmaps)--> points + class + score
+      --(tracker: ByteTrack-style, constant-velocity Kalman in metres)--> tracks in metres
+      --(dataset-format CSV --> nearmiss.io.load_tracks)--> tidy table, validated
+      --> nearmiss engine (unchanged)
+```
+
+### 3.1 Stabilisation
+Each frame is registered to frame 0 (not to the previous frame, so error does not accumulate) with
+ORB features and a RANSAC similarity. Vehicles are moving outliers; overlays are masked because
+screen-fixed pixels would pull the estimate towards "no motion". Measured: no failed registrations,
+150-950 inliers per frame, maximum drift 6-10 px (0.6-1.0 m), rotation below 0.16 deg, scale change
+below 0.4 %. Without it, positions would carry up to 1 m of slowly varying error.
+
+### 3.2 Detection: a centre-point detector trained on pseudo-labels
+- **Model.** A small CenterNet-style network: ResNet-18 backbone (torchvision, ImageNet weights) with
+  a U-Net-style decoder to stride 2, one heatmap per vehicle class and a sub-pixel offset. It predicts
+  where a vehicle's centre is and what class it is, not a box.
+- **Why points, not boxes.** The engine never uses a measured box: footprints are per-class defaults
+  (docs/DATA.md), so the only things the detector must get right are the centre and the class. On a
+  nadir view at a fixed altitude, size is nearly constant per class, so box regression adds no
+  information and is the hardest part to learn for 20 px objects. Stride 2 keeps a motorcycle at about
+  10 x 4 output cells.
+- **Training data.** No suitably licensed aerial vehicle detector exists for this (see section 6). The
+  dataset's own trajectories, once aligned to the video (section 4), say where every vehicle in the
+  reference carriageways is in every frame: those are the labels. The CSVs and the clips are both
+  CC BY 4.0, so the model is CC BY 4.0-derived and needs only attribution. Pixels outside the
+  reference carriageways (service roads, verges) are ignored in the loss, because unlabelled vehicles
+  there would otherwise be taught as background.
+- **Honest split.** Leave-one-clip-out: the model scored on Del4 never saw Del4 (trained on Del2 and
+  NDA), and so on for each clip. Within-clip splits leak, because the same vehicles stay in view for
+  most of an 18 s clip.
+- **No tiling needed.** At 1080p the whole frame fits in 4 GB of VRAM in half precision at stride 2, so
+  SAHI-style slicing (which exists to stop 4K frames from being downscaled) would only add seams.
+  Training uses 512 px crops.
+
+### 3.3 Tracking
+ByteTrack-style two-stage association (Zhang et al., 2022, implemented here, not imported): a
+constant-velocity Kalman filter per track **in metres** (so gates are physical: a motorcycle cannot
+move 3 m in 33 ms), high-score detections associated first, low-score detections then offered to the
+remaining tracks, class-aware distance gates, and lost tracks kept for up to 1.5 s so a vehicle passing
+under a tree or a sign keeps its id. Stationary vehicles are not a special case because the detector
+sees them (unlike background subtraction). Variable frame gaps are handled by using the real dt.
+
+### 3.4 Pixels to metres
+- **Used for the evaluation:** a similarity transform (scale, rotation, translation, reflection) fitted
+  to the published trajectories (section 4). Accuracy is reported as the residual between detected
+  centres and reference positions, and the fit is cross-checked: DEL2 and DEL3 (and NDA_1 and NDA_2)
+  share one frame, so two independent fits must agree.
+- **A similarity, not a homography,** because the view is nadir from 150 m: perspective across the frame
+  is small. Whether this holds is tested by the spatial pattern of residuals (section 5).
+- **For a new deployment** there is no reference CSV. Options, in order of preference: surveyed ground
+  control points (4+ points, e.g. lane-marking corners measured on site or from a georeferenced
+  orthophoto); for a drone, altitude and camera field of view from the flight log (needs the exact
+  camera model; not available for these clips); for CCTV, a 4-point homography from clicked points
+  with known distances. See [DEPLOYMENT_PATH.md](DEPLOYMENT_PATH.md).
+
+### 3.5 Output table
+Tracks are written as a CSV in the dataset's own format (Track ID, Type, x, y, Speed, Time; no size or
+Angle columns) and read back with the unchanged `nearmiss.io.load_tracks`. That gives: footprints
+from the engine's class defaults (`footprint_fallback`, never per-vehicle sizes), heading derived from
+motion by the engine's own routine, the 0.1 s grid, the quality report and `validate_tracks`. Speed
+is the engine's Savitzky-Golay speed computed on the tracked positions.
+
+## 4. Alignment of video to the published trajectories
+
+Unknowns: the time offset (18 s inside a 41-67 min recording), the playback rate, and the
+pixel-to-metre similarity. Found from the data in three steps (`nearmiss_video/align.py`):
+
+1. **Moving blobs** (difference from the clip's median background on stabilised frames) give a
+   detector-independent bootstrap.
+2. **Coarse search in time-space.** Each moving vehicle draws a streak in an x-t image. For each
+   candidate scale (7-14 px/m), x-flip and traffic direction, the video's x-t image is correlated with
+   the whole recording's x-t image by FFT; the peak gives the time offset and the along-road offset
+   together, and streak slopes (speeds) only line up at the correct scale.
+3. **Refinement.** Mutual nearest neighbours between video points and reference positions at the
+   matched instant, a robust (Huber-weighted) similarity fit with shrinking gates, then a fine search
+   of the time offset (10 ms steps) and playback rate. The final fit uses **shadow-free** blobs (pixels
+   brighter than the road or of a different colour): blobs that include the cast shadow have centres
+   pulled about 1 m towards the shadow, which was visible on Del4.
+
+First result (Del4 to DEL4, before the shadow fix): the clip starts at about t = 1248 s of DEL4
+(minute 20:48), about 9.8 px/m; correlation peak 0.45 against 0.29 for the best placement more than
+5 s away. Final numbers for all six files are in VIDEO_EVALUATION.md.
+
+## 5. Evaluation plan (all against the published trajectories, on the aligned clips)
+
+- Detection precision and recall by vehicle type (two-wheelers separately), class-aware centre gates,
+  inside the reference carriageways only.
+- Tracking: share of reference tracks mostly tracked, ID switches per reference track, fragmentation.
+- Position error (RMSE, m) and speed error (m/s) on matched points.
+- **Engine agreement:** run the unchanged engine on (a) the reference tracks and (b) the video tracks
+  for the same 18 s and region; compare conflicts found, hotspot top-3/top-10 overlap and Kendall tau.
+  18 s is far too short for a meaningful hotspot ranking (the engine's own reliability analysis needs
+  tens of minutes), so this is reported as what it is. To answer the real question, whether this level
+  of error would preserve the ranking over a full recording, the measured error rates (missed
+  detections, position noise, ID switches) are injected into the full-length reference trajectories
+  and the engine is re-run. That is labelled a simulation calibrated on measured errors.
+- Failure cases with frames in `docs/video_failure_cases/`.
+
+## 6. Alternatives considered and rejected
+
+| Option | Why not |
+|---|---|
+| Ultralytics YOLOv8/11 | AGPL-3.0: any network service using it must publish its source under AGPL, which is incompatible with the repository's MIT licence for a deployable service. |
+| COCO-pretrained detectors as is (Faster R-CNN, RT-DETR, YOLOX) | Measured on Del4: 3 of ~30 vehicles found. Kept as a baseline, not as the detector. |
+| Models trained on VisDrone, UAVDT or DOTA | The datasets' terms are academic/non-commercial; derived weights are not safe for a road-authority deployment. |
+| SAHI-style tiled inference | Solves downscaling of 4K frames; these clips are 1080p and fit whole on the GPU at stride 2. |
+| Background subtraction as the detector | Misses stationary and queued vehicles (DEL3 is congested, mean 11 km/h); merges vehicles with their shadows. Used only for alignment. |
+| Box detector with per-vehicle sizes | The engine uses class-default footprints by design; measured sizes would make video and CSV results incomparable. |
+| Homography calibration | Nadir 150 m view: a similarity has 4 parameters and is better conditioned; the residual pattern tests the assumption. A homography is the right tool for oblique CCTV (deployment doc). |
+| Training and testing on the same clip | Leaks: the same vehicles are in view for most of each clip. Leave-one-clip-out instead. |
+
+## 7. Licences
+Recorded in [THIRD_PARTY.md](THIRD_PARTY.md).
