@@ -112,6 +112,7 @@ def detect_clip(clip: str, weights: Path, device: str, max_frames: int | None, t
     import torch  # noqa: PLC0415
 
     from nearmiss_video.detector import Detector  # noqa: PLC0415
+    from nearmiss_video.run import is_repeat, small_gray  # noqa: PLC0415
     from nearmiss_video.video import overlay_mask  # noqa: PLC0415
 
     d = work / clip
@@ -121,11 +122,17 @@ def detect_clip(clip: str, weights: Path, device: str, max_frames: int | None, t
     if det.device.type == "cuda":
         torch.cuda.reset_peak_memory_stats()
     over = overlay_mask((1080, 1920), CLIPS[clip].overlays)
-    out, t_infer, t_decode = [], 0.0, 0.0
+    out, idx, t_infer, t_decode, prev, n_rep = [], [], 0.0, 0.0, None, 0
     for i, f in enumerate(frames):
         t0 = time.perf_counter()
         img = cv2.imread(str(f))
         t1 = time.perf_counter()
+        sm = small_gray(img)
+        rep, prev = is_repeat(prev, sm), sm
+        if rep:  # a repeated picture under a new timestamp: stale positions, not scored
+            n_rep += 1
+            continue
+        idx.append(i)
         r = det([img])[0]
         if det.device.type == "cuda":
             torch.cuda.synchronize()
@@ -139,11 +146,13 @@ def detect_clip(clip: str, weights: Path, device: str, max_frames: int | None, t
         "device": str(det.device),
         "half_precision": det.half,
         "frames": len(frames),
-        "detector_fps": len(frames) / t_infer if t_infer else None,
-        "jpeg_decode_ms_per_frame": 1000 * t_decode / max(len(frames), 1),
+        "repeated_frames_skipped": n_rep,
+        "detector_fps": len(idx) / t_infer if t_infer else None,
+        "jpeg_decode_ms_per_frame": 1000 * t_decode / max(len(idx), 1),
         "peak_vram_mb": int(torch.cuda.max_memory_allocated() / 2**20) if det.device.type == "cuda" else None,
     }
-    return out, z["t"][: len(frames)], perf
+    idx = np.array(idx, int)
+    return out, z["t"][idx], perf, idx
 
 
 def in_roi(roi: np.ndarray, px: np.ndarray) -> np.ndarray:
@@ -389,7 +398,7 @@ def compare_engine(ref: pd.DataFrame, vid: pd.DataFrame, out: Path, clip: str) -
 # ---------------------------------------------------------------------------------- failures
 
 
-def save_failures(clip: str, per_frame: list, geo, dets, times, out: Path, n: int = 3, work=WORK) -> list[str]:
+def save_failures(clip: str, per_frame: list, geo, dets, times, idx, out: Path, n: int = 3, work=WORK) -> list[str]:
     """The frames with the most missed reference vehicles, annotated: missed = red ring, detected = green dot."""
     import cv2  # noqa: PLC0415
 
@@ -404,8 +413,8 @@ def save_failures(clip: str, per_frame: list, geo, dets, times, out: Path, n: in
             break
     out.mkdir(parents=True, exist_ok=True)
     for i in picked:
-        img = cv2.imread(str(frames[i]))
-        Ainv = cv2.invertAffineTransform(z["A"][i])
+        img = cv2.imread(str(frames[idx[i]]))
+        Ainv = cv2.invertAffineTransform(z["A"][idx[i]])
         for _, vt, xy in per_frame[i]["missed"]:
             p = apply_affine(Ainv, geo.sim.to_px(xy))[0]
             cv2.circle(img, (int(p[0]), int(p[1])), 12, (0, 0, 255), 2)
@@ -436,7 +445,7 @@ def evaluate(clip: str, weights: Path | None, device: str = "cuda", max_frames: 
     gtis = {s: GtIndex(g) for s, g in gts.items()}
     roi = cv2.imread(str(WORK / clip / "roi.png"), cv2.IMREAD_GRAYSCALE)
     t0 = time.perf_counter()
-    dets, times, perf = detect_clip(clip, weights, device, max_frames)
+    dets, times, perf, idx = detect_clip(clip, weights, device, max_frames)
     det_m, per_frame = detection_metrics(geo, gtis, roi, dets, times)
     tracks = run_tracker(geo, roi, dets, times)
     trk = tracking_metrics(geo, gtis, tracks, times)
@@ -452,7 +461,7 @@ def evaluate(clip: str, weights: Path | None, device: str = "cuda", max_frames: 
     # speeds compared in primary-file time: map reference keys to their rows in `ref`
     spd = speed_error(ref, vid, v2r)
     eng = compare_engine(ref, vid, out / "engine", clip)
-    fails = save_failures(clip, per_frame, geo, dets, times, ROOT / "docs" / "video_failure_cases")
+    fails = save_failures(clip, per_frame, geo, dets, times, idx, ROOT / "docs" / "video_failure_cases")
     res = {
         "clip": clip,
         "weights": str(Path(weights).name),

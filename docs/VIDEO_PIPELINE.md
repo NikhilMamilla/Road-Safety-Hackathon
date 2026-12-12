@@ -158,7 +158,7 @@ First result (Del4 to DEL4, before the shadow fix): the clip starts at about t =
 | COCO-pretrained detectors as is (Faster R-CNN, RT-DETR, YOLOX) | Measured on Del4: 3 of ~30 vehicles found. Kept as a baseline, not as the detector. |
 | Models trained on VisDrone, UAVDT or DOTA | The datasets' terms are academic/non-commercial; derived weights are not safe for a road-authority deployment. |
 | SAHI-style tiled inference | Solves downscaling of 4K frames; these clips are 1080p and fit whole on the GPU at stride 2. |
-| Background subtraction as the detector | Misses stationary and queued vehicles (DEL3 is congested, mean 11 km/h); merges vehicles with their shadows. Used only for alignment. |
+| Background subtraction as the detector | Misses stationary and queued vehicles (DEL2 is congested for its first ~35 minutes, about 2 m/s, and the Del2 clip falls in that period); merges vehicles with their shadows. Used only for alignment. |
 | Box detector with per-vehicle sizes | The engine uses class-default footprints by design; measured sizes would make video and CSV results incomparable. |
 | Homography calibration | Nadir 150 m view: a similarity has 4 parameters and is better conditioned; the residual pattern tests the assumption. A homography is the right tool for oblique CCTV (deployment doc). |
 | Training and testing on the same clip | Leaks: the same vehicles are in view for most of each clip. Leave-one-clip-out instead. |
