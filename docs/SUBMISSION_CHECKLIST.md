@@ -31,20 +31,20 @@ Status key: **done** · **partial** · **todo** · **?** (unclear on the officia
 
 | Required section | Status | Notes |
 |---|---|---|
-| Theme and problem | partial | Line 3 names the theme. The problem statement is missing; take it from IDEA_SUBMISSION.md. |
-| Solution overview | partial | Intro bullets only; no section yet. |
-| How it works | partial | Covered in Documentation, Modules and ARCHITECTURE.md. Needs a section. |
+| Theme and problem | done | Names theme 2 and gives the MoRTH figures. |
+| Solution overview | done | |
+| How it works | done | Six steps, with links to METHODS, METRICS and ARCHITECTURE. |
 | Setup and run | done | "Quick start", "Install", "Get data". |
 | Data or components | done | "Get data", "Data credit", docs/DATA.md. |
 | Results (tests, conditions, numbers, where it fails) | done | "Results on the six sites", "Test", "Honest limits". |
-| Demo and pitch links | todo | Waits on the video and deck. |
-| Team (who built what) | todo | Kumar: engine. Sathwik: API, video-to-trajectory. Mukundh: dashboard, video, deck. |
+| Demo and pitch links | partial | Deck and demo script are linked. The hosted dashboard link and the video link are PLACEHOLDER. |
+| Team (who built what) | done | Kumar: engine. Sathwik: API, video-to-trajectory. Mukundh: dashboard, video, deck. |
 
 ## 4. Demo video
 
 | Item | Status | Notes |
 |---|---|---|
-| At most 2 min: problem 20 s, demo 70 s, impact 30 s | todo | Owner: Mukundh. |
+| At most 2 min: problem 20 s, demo 70 s, impact 30 s | todo | The script, shot list and recording guide are in docs/demo/. The video itself is not recorded. |
 | Everything shown runs from the repository | todo | The rules require this. Record from a fresh clone. |
 | Required or optional? | **?** | The page says "Optional, and it earns marks", but FAQ 9 says "must submit". Treat it as required: it is worth 10 points. |
 
@@ -52,7 +52,7 @@ Status key: **done** · **partial** · **todo** · **?** (unclear on the officia
 
 | Item | Status | Notes |
 |---|---|---|
-| At most 10 slides on the 8 required topics | todo | Topics: Novelty, Solution, Current stage, Impact, Feasibility and adoption, Scalability, Team, Roadmap. Owner: Mukundh. |
+| At most 10 slides on the 8 required topics | partial | docs/pitch/deck.pptx has 10 slides and one hidden references slide (11 in the file). No PLACEHOLDER text remains. Check the slides against the 8 topics: Novelty, Solution, Current stage, Impact, Feasibility and adoption, Scalability, Team, Roadmap. |
 
 ## 6. Proof of concept and credits
 
@@ -65,7 +65,7 @@ Status key: **done** · **partial** · **todo** · **?** (unclear on the officia
 | Manual labels: model-assisted first pass (A) | done | `data/labels/labels_A.csv`. Not ground truth. |
 | Manual labels: human labeller (B) | todo | `python scripts/label_tool.py --labeller B`. Then run `scripts/score_labels.py`. |
 | API (Sathwik) | ? | Not in this repository; check its status. |
-| Dashboard (Mukundh) | ? | Not in this repository; check its status. |
+| Dashboard | done | `dashboard/`, merged to main: seven pages, replay, robustness, counterfactual. Hosted link: PLACEHOLDER. |
 | Code licence | done | `LICENSE` (MIT). |
 | Data credit (CC BY 4.0, Ali, Rao, Bhaskar, Chatterjee, arXiv 2512.11898) | done | README "Data credit", docs/DATA.md, ATTRIBUTION.txt in the release zip. |
 | Library licences | done | [THIRD_PARTY.md](THIRD_PARTY.md). The pinned versions are in `constraints.txt`. |
