@@ -78,16 +78,28 @@ def _sample(data: ClipData, rng: np.random.Generator):
     return crop, hm, weight, cells, offs
 
 
-def train(holdout: str, iters: int = 4000, batch: int = 8, lr: float = 5e-4, seed: int = 0, work: Path = WORK) -> Path:
+def train(holdout: str, iters: int = 2500, batch: int = 8, lr: float = 5e-4, seed: int = 0, work: Path = WORK) -> Path:
+    from collections import deque  # noqa: PLC0415
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
     import torch  # noqa: PLC0415
 
     from nearmiss_video.detector import build_model, focal_loss, to_tensor  # noqa: PLC0415
 
     clips = [c for c in CLIPS if c != holdout]
     data = [ClipData(c, work) for c in clips]
-    rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
+    torch.backends.cudnn.benchmark = True
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    def make_batch(i: int):
+        # one generator per batch: the same crops whatever order the threads finish in
+        r = np.random.default_rng([seed, i])
+        return [_sample(data[int(r.integers(len(data)))], r) for _ in range(batch)]
+
+    # batches are prepared in threads while the GPU trains (JPEG decode and resize release the GIL)
+    pool = ThreadPoolExecutor(4)
+    ahead = deque(pool.submit(make_batch, i) for i in range(min(6, iters)))
     model = build_model(pretrained=True).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -97,7 +109,9 @@ def train(holdout: str, iters: int = 4000, batch: int = 8, lr: float = 5e-4, see
     log, t0 = [], time.perf_counter()
     model.train()
     for it in range(iters):
-        samples = [_sample(data[int(rng.integers(len(data)))], rng) for _ in range(batch)]
+        samples = ahead.popleft().result()
+        if it + len(ahead) + 1 < iters:
+            ahead.append(pool.submit(make_batch, it + len(ahead) + 1))
         x = torch.cat([to_tensor(s[0]) for s in samples]).to(dev)
         hm = torch.from_numpy(np.stack([s[1] for s in samples])).to(dev)
         wt = torch.from_numpy(np.stack([s[2] for s in samples])).to(dev)
@@ -120,8 +134,8 @@ def train(holdout: str, iters: int = 4000, batch: int = 8, lr: float = 5e-4, see
         if it % 200 == 0 or it == iters - 1:
             rec = {
                 "iter": it,
-                "loss": round(float(loss), 4),
-                "hm": round(float(l_hm), 4),
+                "loss": round(loss.item(), 4),
+                "hm": round(l_hm.item(), 4),
                 "s": round(time.perf_counter() - t0, 1),
             }
             log.append(rec)
@@ -148,7 +162,7 @@ def train(holdout: str, iters: int = 4000, batch: int = 8, lr: float = 5e-4, see
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--holdout", required=True, help="clip to leave out (Del2, Del4, NDA) or 'none'")
-    ap.add_argument("--iters", type=int, default=4000)
+    ap.add_argument("--iters", type=int, default=2500)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args(argv)
