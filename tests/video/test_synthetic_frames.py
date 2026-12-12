@@ -63,7 +63,9 @@ def test_moving_boxes_round_trip(tmp_path):
     assert errs_px[:, 0].max() < 1.0  # image centre
     assert errs_px.max() < 1.5  # corners
     assert max(drift_px(a.A, W, H) for a in As) > 3  # the test really had drift
-    warped = [cv2.warpAffine(f, a.A, (W, H), borderMode=cv2.BORDER_REPLICATE) for (f, _), a in zip(frames, As)]
+    warped = [
+        cv2.warpAffine(f, a.A, (W, H), borderMode=cv2.BORDER_REPLICATE) for (f, _), a in zip(frames, As, strict=True)
+    ]
     bg = motion.median_background(warped)
     valid = np.full((H, W), 255, np.uint8)
     tr = Tracker()

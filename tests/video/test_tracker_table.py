@@ -3,7 +3,7 @@ import pytest
 
 from nearmiss.schema import validate_tracks
 from nearmiss_video.totable import footprints_match_engine, load_video_tracks, raw_table, to_dataset_csv
-from nearmiss_video.tracker import Tracker, TrackerConfig
+from nearmiss_video.tracker import Tracker
 
 
 def _run(scenes, cfg=None):
