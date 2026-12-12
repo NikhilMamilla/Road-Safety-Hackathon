@@ -54,3 +54,27 @@ mentioning tools in docs, made at the project lead's request.
 
 The workflow has no push trigger, so `main` is checked with a manual `workflow_dispatch` run. Dependency
 versions are pinned in `constraints.txt`, which CI, the Docker image, the Makefile and the README use.
+
+## 2026-12-12: the dashboard PR was merged into main by the project lead
+
+**Choice.** PR #1 (dashboard, demo plan, pitch deck) was merged into `main` with a merge commit, so the
+author's commits stay under their own name. `feat/validation-idea` then merged `main` in. The branch itself
+is not merged into `main`.
+
+**Reason.** The project lead asked for it. TEAM_BRIEF says never to push to `main`; this was an explicit
+exception for this one merge. The PR's own checks and a local test and build passed first.
+
+## 2026-12-12: deck placeholders removed, not filled
+
+**Choice.** The enforcement-camera comparison column on slide 3 was removed, and the two PLACEHOLDER lines on
+slide 9 now say what is true ("not yet studied", "no cost estimate yet"). The footer names the event and theme.
+
+**Reason.** No verified source exists for camera accuracy or cost, and a comparison column we cannot support
+is worse than none. The deck should show no PLACEHOLDER text.
+
+## 2026-12-12: the release manifest, not HEAD, names the commit
+
+**Choice.** The release attribution text takes the commit from `manifest.json` inside the release.
+
+**Reason.** The results-v1 release notes cited a different commit from its manifest. A reader who wants to
+reproduce the results should find one commit id in both places.
