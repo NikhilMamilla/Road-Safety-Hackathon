@@ -124,7 +124,10 @@ rate is an assumption this project does not test.
 - **Manual check.** A model-assisted first pass labelled 22 of 50 sampled events as conflicts, 23 as
   not, and 5 as unsure. This is **not** independent ground truth. The human labels are pending.
 - **Speed-cap counterfactual.** See [COUNTERFACTUAL.md](COUNTERFACTUAL.md). It is a model-based
-  first-order estimate, not an observed effect.
+  first-order estimate, not an observed effect. Replaying each site's top hotspot cell with speeds capped at 80%, 60% and 40% of
+  its observed 85th percentile, serious + moderate two-wheeler events in that cell fall consistently at four sites, only at the
+  strongest cap at one, and are unstable at one (the sign changes). Counted over the whole zone they rise at the 60% and 40%
+  caps at every site, because the model has no driver reaction. No crash reduction is claimed.
 
 ## Feasibility
 

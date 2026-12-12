@@ -50,6 +50,8 @@ Details: [docs/METHODS.md](docs/METHODS.md), [docs/METRICS.md](docs/METRICS.md),
 - [docs/METRICS.md](docs/METRICS.md): TTC, PET, DRAC, lateral clearance, event rules.
 - [docs/VALIDATION.md](docs/VALIDATION.md): known-answer tests, sensitivity, reliability, failure
   cases, labelling.
+- [docs/COUNTERFACTUAL.md](docs/COUNTERFACTUAL.md): the speed-cap counterfactual on each site's top hotspot
+  (a model-based first-order estimate, not an observed effect).
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md): what the numbers cannot tell you.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the data flow, plus how a CCTV/video deployment would
   feed the same table.
@@ -224,6 +226,15 @@ These come from `python -m nearmiss.pipeline --all --with-robustness` and are ta
 
 More figures (per-site hotspot maps, road profiles, minutes-needed, pass clearance) are in
 [docs/figures/](docs/figures/). They are drawn only from the JSON by `scripts/make_figures.py`.
+
+### Speed-cap counterfactual (model-based first-order estimate, not an observed effect)
+
+Each site's top hotspot cell is replayed with vehicle speeds inside the cell and a 10 m margin capped at 80%, 60% or 40% of the
+cell's observed 85th-percentile speed, at footprint scales 0.8, 1.0 and 1.2 (`--with-counterfactual`; details and all tables in
+[docs/COUNTERFACTUAL.md](docs/COUNTERFACTUAL.md)). In the top cell, serious + moderate two-wheeler events drop consistently at
+DEL2, DEL3, DEL4 and DEL5, drop clearly only at the 40% cap at NDA_1, and are unstable at NDA_2 (the sign changes and no interval
+excludes zero). Over the whole zone the count rises at the 60% and 40% caps at every site, because the model has no driver
+reaction, so the cell figures alone overstate any benefit. No crash-reduction claim is made.
 
 ### Where it fails
 
