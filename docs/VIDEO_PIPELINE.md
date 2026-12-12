@@ -99,8 +99,14 @@ sees them (unlike background subtraction). Variable frame gaps are handled by us
   to the published trajectories (section 4). Accuracy is reported as the residual between detected
   centres and reference positions, and the fit is cross-checked: DEL2 and DEL3 (and NDA_1 and NDA_2)
   share one frame, so two independent fits must agree.
-- **A similarity, not a homography,** because the view is nadir from 150 m: perspective across the frame
-  is small. Whether this holds is tested by the spatial pattern of residuals (section 5).
+- **A similarity plus image-space terms for camera tilt and lens.** The design first assumed a plain
+  similarity ("nadir from 150 m, perspective is small") and planned to test it on the residual
+  pattern. The test failed on Del4: reference positions fell short by up to about 10 m towards one
+  edge of the frame, on both carriageways. A camera tilted even 2 degrees off vertical changes the
+  scale by several per cent across this field of view, so the model is now a homography (similarity
+  plus two perspective terms p1, p2) with one radial lens term k1, the image-space terms shared by all
+  files of a clip because they belong to the camera, not to a file (section 4). On Del4 the fit came
+  out as almost pure tilt (p1 = 0.11, k1 about 0); for a typical 80-85 degree lens (the lens is not documented) that is a tilt of about 6 degrees, a scale change of about 20 % from one edge to the other.
 - **For a new deployment** there is no reference CSV. Options, in order of preference: surveyed ground
   control points (4+ points, e.g. lane-marking corners measured on site or from a georeferenced
   orthophoto); for a drone, altitude and camera field of view from the flight log (needs the exact
@@ -125,15 +131,42 @@ pixel-to-metre similarity. Found from the data in three steps (`nearmiss_video/a
    candidate scale (7-14 px/m), x-flip and traffic direction, the video's x-t image is correlated with
    the whole recording's x-t image by FFT; the peak gives the time offset and the along-road offset
    together, and streak slopes (speeds) only line up at the correct scale.
-3. **Refinement.** Mutual nearest neighbours between video points and reference positions at the
+3. **Translation vote over time, scale and reflection** (`vote_search`). The x-t peak is only
+   approximate: in steady traffic a time error trades against an along-road shift and a scale change.
+   Around it (+-6 s, +-20 % scale), every pair of a video point and a reference position at the same
+   instant votes for the translation that would superimpose them; the placement that explains the most
+   video points wins. When a clip's two direction files have **separate** metric frames (Del4: DEL4
+   and DEL5), they still show one image, so one scale is imposed: the one that maximises the summed
+   vote of both files. Opposite traffic trades time against scale in opposite directions, so the sum
+   has one peak where each file alone has a ridge.
+4. **Tilt and lens** (`fit_image_terms`). Two perspective terms and one radial term per clip, fitted
+   by robust least squares (Huber) jointly with each file's similarity, re-pairing points at shrinking
+   gates (6 m to 1 m). Shared-frame clips fit them on both directions at once, starting from the file
+   with the clearer coarse peak, so a file with an ambiguous fit of its own cannot bias them.
+5. **Refinement.** Mutual nearest neighbours between video points and reference positions at the
    matched instant, a robust (Huber-weighted) similarity fit with shrinking gates, then a fine search
-   of the time offset (10 ms steps) and playback rate. The final fit uses **shadow-free** blobs (pixels
-   brighter than the road or of a different colour): blobs that include the cast shadow have centres
-   pulled about 1 m towards the shadow, which was visible on Del4.
+   of the time offset (10 ms steps) and playback rate. Candidates are compared by a **truncated cost**
+   (every video point pays its distance to the nearest reference position, capped at 1 m), not by the
+   median residual of the matched pairs. The fit uses **shadow-free** blobs (pixels brighter than the
+   road or of a different colour): blobs that include the cast shadow have centres pulled about 1 m
+   towards the shadow.
+6. **Checks reported with every alignment:** matched residual; **coverage** (share of reference
+   vehicles inside the frame with a video point within 1 m; about one half when right, limited by the
+   blob detector, which misses dark, queued and shaded vehicles); the runner-up of the vote more than
+   1 s away; agreement of independent fits (time offset, scale) between the two files of a clip.
 
-First result (Del4 to DEL4, before the shadow fix): the clip starts at about t = 1248 s of DEL4
-(minute 20:48), about 9.8 px/m; correlation peak 0.45 against 0.29 for the best placement more than
-5 s away. Final numbers for all six files are in VIDEO_EVALUATION.md.
+**A failure on the way, kept for the record.** The first Del4 fit selected the time offset by the
+median residual of matched pairs. It settled where about 2 vehicles per frame matched: the median
+residual (0.50 m) looked as good as on the other clips, but overlays put many reference vehicles on
+empty road, the two files of the same image disagreed on scale (11.3 against 9.6 px/m) and coverage
+was 13 % against about 50 % on the other clips. Following the two buses by eye and by colour
+segmentation confirmed which carriageway is which file and a scale of about 10 px/m (the bus length
+in pixels agrees). The vote, the shared scale and the truncated cost (steps 3 and 5) fixed the time;
+the frame edges were still off by up to 10 m until the tilt terms (step 4) were added. A residual
+table with a 3 m matching gate had made that error look like a 1-2.5 m wave, because pairs further
+off are dropped: overlays across the full frame width are the check that showed it. The coverage
+check (step 6) would have caught the first failure automatically. Final numbers for all six
+files are in VIDEO_EVALUATION.md.
 
 ## 5. Evaluation plan (all against the published trajectories, on the aligned clips)
 
@@ -160,7 +193,7 @@ First result (Del4 to DEL4, before the shadow fix): the clip starts at about t =
 | SAHI-style tiled inference | Solves downscaling of 4K frames; these clips are 1080p and fit whole on the GPU at stride 2. |
 | Background subtraction as the detector | Misses stationary and queued vehicles (DEL2 is congested for its first ~35 minutes, about 2 m/s, and the Del2 clip falls in that period); merges vehicles with their shadows. Used only for alignment. |
 | Box detector with per-vehicle sizes | The engine uses class-default footprints by design; measured sizes would make video and CSV results incomparable. |
-| Homography calibration | Nadir 150 m view: a similarity has 4 parameters and is better conditioned; the residual pattern tests the assumption. A homography is the right tool for oblique CCTV (deployment doc). |
+| Plain similarity calibration (the first design) | Rejected after testing: a drone camera a few degrees off vertical gives a scale change of several per cent or more across the frame; on Del4 this was up to 10 m at the edge. Tilt and lens terms are fitted instead (section 3.4). |
 | Training and testing on the same clip | Leaks: the same vehicles are in view for most of each clip. Leave-one-clip-out instead. |
 
 ## 7. Licences

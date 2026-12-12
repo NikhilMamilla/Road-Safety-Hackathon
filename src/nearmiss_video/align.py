@@ -8,17 +8,20 @@ file's local metres. Both are found from the data:
    The video's x-t image (moving blobs, for a candidate scale and x-flip) is cross-correlated
    against the whole recording's x-t image with an FFT. The peak gives the time offset and the
    along-road offset together; the streak slopes (speeds) only line up at the right scale.
-2. Refinement (`refine_similarity`): with the time offset fixed, video points are matched to CSV
-   positions at the same instant and a similarity transform (scale, rotation, translation, with an
-   optional reflection) is re-fitted robustly (iteratively reweighted, Umeyama). The time offset is
-   then refined on a fine grid by minimising the matched residual.
+2. Translation vote (`vote_search`): around the coarse peak, for each candidate time, scale and
+   reflection, every (video point, CSV position) pair at the same instant votes for a translation;
+   the placement explained by the most points wins.
+3. Refinement (`refine_similarity`, `refine_joint`): video points are matched to CSV positions at the
+   same instant and the similarity (with a radial lens term, see `Similarity`) is re-fitted robustly
+   (iteratively reweighted, Umeyama). Time offset candidates are compared by `truncated_cost`, which
+   charges unmatched points too.
 
 Pure numpy/scipy: no OpenCV or PyTorch, so it is testable on synthetic data.
 """
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -27,13 +30,23 @@ from scipy.spatial import cKDTree
 
 # ---------------------------------------------------------------------------------------- transform
 
+IMAGE_TERMS = ("k1", "p1", "p2", "cx", "cy", "r_norm")
+
 
 @dataclass
 class Similarity:
-    """p_m = s * R(theta) * diag(1, r) * p_px + t, with r = +1 (proper) or -1 (reflection).
+    """p_m = s * R(theta) * diag(1, r) * undistort(p_px) + t, with r = +1 (proper) or -1 (reflection).
 
     Pixel y grows downwards while most local metric frames have y upwards, so a reflection is the
     usual case for a nadir view. `scale` is metres per pixel.
+
+    Image-space terms, applied to pixels before the similarity, in coordinates u = (p - c) / r_norm
+    about (cx, cy) with r_norm the half diagonal of a 1920 x 1080 frame:
+    - `k1`: one-term radial lens model, u <- u * (1 + k1 |u|^2);
+    - `p1`, `p2`: perspective of a camera tilted slightly off vertical, u <- u / (1 + p1 u_x + p2 u_y).
+    Together with the similarity this is a homography plus radial distortion. The published
+    trajectories were extracted from corrected frames, the clips are raw: on Del4 a plain similarity
+    left errors of up to about 10 m at the frame edges. All zero is the plain similarity.
     """
 
     scale: float
@@ -41,6 +54,12 @@ class Similarity:
     tx: float
     ty: float
     reflect: bool = False
+    k1: float = 0.0
+    p1: float = 0.0
+    p2: float = 0.0
+    cx: float = 960.0
+    cy: float = 540.0
+    r_norm: float = 1101.45
 
     @property
     def matrix(self) -> np.ndarray:
@@ -48,16 +67,53 @@ class Similarity:
         r = -1.0 if self.reflect else 1.0
         return self.scale * np.array([[c, -s * r], [s, c * r]])
 
-    def to_m(self, px: np.ndarray) -> np.ndarray:
+    @property
+    def has_image_terms(self) -> bool:
+        return bool(self.k1 or self.p1 or self.p2)
+
+    def undistort(self, px: np.ndarray) -> np.ndarray:
+        """Raw pixels -> lens- and tilt-corrected pixels (the space the similarity acts on)."""
         px = np.asarray(px, float).reshape(-1, 2)
-        return px @ self.matrix.T + np.array([self.tx, self.ty])
+        if not self.has_image_terms:
+            return px
+        c = np.array([self.cx, self.cy])
+        u = (px - c) / self.r_norm
+        if self.k1:
+            u = u * (1.0 + self.k1 * (u**2).sum(1, keepdims=True))
+        if self.p1 or self.p2:
+            u = u / (1.0 + self.p1 * u[:, :1] + self.p2 * u[:, 1:])
+        return c + u * self.r_norm
+
+    def distort(self, px_u: np.ndarray) -> np.ndarray:
+        """Inverse of `undistort` (perspective in closed form; lens by fixed-point iteration)."""
+        px_u = np.asarray(px_u, float).reshape(-1, 2)
+        if not self.has_image_terms:
+            return px_u
+        c = np.array([self.cx, self.cy])
+        v = (px_u - c) / self.r_norm
+        if self.p1 or self.p2:
+            v = v / (1.0 - self.p1 * v[:, :1] - self.p2 * v[:, 1:])
+        if self.k1:
+            u = v.copy()
+            for _ in range(30):
+                u = v / (1.0 + self.k1 * (u**2).sum(1, keepdims=True))
+            v = u
+        return c + v * self.r_norm
+
+    def to_m(self, px: np.ndarray) -> np.ndarray:
+        return self.undistort(px) @ self.matrix.T + np.array([self.tx, self.ty])
 
     def to_px(self, m: np.ndarray) -> np.ndarray:
         m = np.asarray(m, float).reshape(-1, 2)
-        return (m - np.array([self.tx, self.ty])) @ np.linalg.inv(self.matrix).T
+        return self.distort((m - np.array([self.tx, self.ty])) @ np.linalg.inv(self.matrix).T)
+
+    def with_lens(self, other: Similarity) -> Similarity:
+        """This similarity with `other`'s image-space (lens and tilt) terms."""
+        return replace(self, k1=other.k1, p1=other.p1, p2=other.p2, cx=other.cx, cy=other.cy, r_norm=other.r_norm)
 
     @property
     def px_per_m(self) -> float:
+        """Pixels per metre at the lens centre (the scale changes slightly towards the edges when k1 != 0)."""
         return 1.0 / self.scale
 
     def as_dict(self) -> dict:
@@ -288,7 +344,8 @@ class Alignment:
     @classmethod
     def from_dict(cls, d: dict) -> Alignment:
         s = d["similarity"]
-        sim = Similarity(s["scale"], s["theta"], s["tx"], s["ty"], s["reflect"])
+        lens = {k: s[k] for k in IMAGE_TERMS if k in s}  # files from before these terms: none
+        sim = Similarity(s["scale"], s["theta"], s["tx"], s["ty"], s["reflect"], **lens)
         return cls(sim, d["t_offset_s"], d["rate"], d["rmse_m"], d["median_m"], d["n_pairs"], d["n_frames"])
 
 
@@ -322,6 +379,147 @@ def residual(points_by_frame, gti: GtIndex, sim: Similarity, t_offset: float, ra
     return float(np.median(r)), len(src), nf
 
 
+def truncated_cost(points_by_frame, gti: GtIndex, sim: Similarity, t_offset: float, rate: float, gate_m: float):
+    """Mean over all video points of min(distance to the nearest reference position, gate).
+
+    Unlike the median of matched pairs, every point counts: a placement that explains a few vehicles
+    very well and leaves the rest unmatched pays the full gate for each of the rest. Selecting the time
+    offset by the matched median let Del4 settle where about 2 vehicles per frame matched.
+    """
+    tot, n = 0.0, 0
+    for t, px in points_by_frame:
+        if len(px) == 0:
+            continue
+        n += len(px)
+        _, xy, _, _ = gti.at(rate * t + t_offset)
+        if len(xy) == 0:
+            tot += gate_m * len(px)
+            continue
+        d, _ = cKDTree(xy).query(sim.to_m(px), distance_upper_bound=gate_m)
+        tot += float(np.minimum(d, gate_m).sum())
+    return tot / n if n else np.inf
+
+
+def reference_coverage(
+    points_by_frame,
+    gti: GtIndex,
+    sim: Similarity,
+    t_offset: float,
+    rate: float = 1.0,
+    gate_m: float = 1.0,
+    shape: tuple[int, int] = (1080, 1920),
+    margin_px: int = 20,
+) -> float:
+    """Share of reference vehicles inside the image that have a video point within `gate_m`.
+
+    A sanity check independent of how the fit was chosen: correct sample-clip alignments reach about
+    half (the rest are vehicles the moving-blob detector misses: dark, queued or under trees); the
+    wrong first Del4 fit reached 13 %.
+    """
+    hit = tot = 0
+    for t, px in points_by_frame:
+        _, xy, _, _ = gti.at(rate * t + t_offset)
+        if len(xy) == 0:
+            continue
+        p = sim.to_px(xy)
+        inside = (p[:, 0] > margin_px) & (p[:, 0] < shape[1] - margin_px)
+        inside &= (p[:, 1] > margin_px) & (p[:, 1] < shape[0] - margin_px)
+        xy = xy[inside]
+        tot += len(xy)
+        if len(xy) and len(px):
+            d, _ = cKDTree(sim.to_m(px)).query(xy)
+            hit += int((d <= gate_m).sum())
+    return hit / tot if tot else 0.0
+
+
+_KEY = 2**21  # sparse 2-D bin keys: (ix + 2^20) * 2^21 + (iy + 2^20)
+
+
+def translation_vote(
+    points_by_frame,
+    gti: GtIndex,
+    sim0: Similarity,
+    t_offset: float,
+    rate: float = 1.0,
+    bin_m: float = 0.5,
+    reach_m: float = 1000.0,
+) -> tuple[float, tuple[float, float]]:
+    """Best single translation for a given scale/rotation/time: (share of video points it explains, (tx, ty)).
+
+    Every (video point, reference position) pair at the same instant votes for the translation that
+    would superimpose them; the true translation collects a vote from every correctly placed point.
+    A vote counts within one bin either side (about 0.75 m at 0.5 m bins).
+    """
+    offs, n = [], 0
+    for t, px in points_by_frame:
+        n += len(px)
+        _, xy, _, _ = gti.at(rate * t + t_offset)
+        if len(xy) and len(px):
+            offs.append((xy[None, :, :] - sim0.to_m(px)[:, None, :]).reshape(-1, 2))
+    if not offs:
+        return 0.0, (0.0, 0.0)
+    o = np.vstack(offs)
+    o = o[(np.abs(o) < reach_m).all(axis=1)]
+    ij = np.floor(o / bin_m).astype(np.int64) + _KEY // 2
+    u, c = np.unique(ij[:, 0] * _KEY + ij[:, 1], return_counts=True)
+    total = c.astype(float)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            if dx or dy:
+                nk = u + dx * _KEY + dy
+                k = np.searchsorted(u, nk).clip(0, len(u) - 1)
+                hit = u[k] == nk
+                total[hit] += c[k[hit]]
+    b = int(np.argmax(total))
+    ix, iy = u[b] // _KEY - _KEY // 2, u[b] % _KEY - _KEY // 2
+    return float(total[b] / max(n, 1)), ((ix + 0.5) * bin_m, (iy + 0.5) * bin_m)
+
+
+@dataclass
+class VoteHit:
+    share: float
+    t_offset: float
+    sim: Similarity
+
+
+def vote_search(
+    points_by_frame,
+    gti: GtIndex,
+    t_center: float,
+    px_per_m: float,
+    theta: float,
+    reflects=(False, True),
+    t_span: float = 6.0,
+    scale_span: float = 0.15,
+    coarse=(0.2, 0.2),
+    fine=(0.05, 0.05),
+) -> list[VoteHit]:
+    """Time offset, scale and reflection by translation voting, coarse grid then fine around the best.
+
+    Returns hits sorted by share (best first); the coarse grid is kept in the list so that the best
+    placement more than a second away (the ambiguity check) can be read from it.
+    """
+    hits = []
+
+    def evaluate(t, ppm, reflect):
+        s0 = Similarity(1.0 / ppm, theta, 0.0, 0.0, reflect)
+        share, (tx, ty) = translation_vote(points_by_frame, gti, s0, t)
+        hits.append(VoteHit(share, float(t), Similarity(1.0 / ppm, theta, tx, ty, reflect)))
+
+    # scales on fixed multiples of the step, so that searches for two files of one image share values
+    lo, hi = px_per_m * (1 - scale_span), px_per_m * (1 + scale_span)
+    scales = coarse[1] * np.arange(np.ceil(lo / coarse[1] - 1e-9), np.floor(hi / coarse[1] + 1e-9) + 1)
+    for reflect in reflects:
+        for ppm in scales:
+            for t in np.arange(t_center - t_span, t_center + t_span + 1e-9, coarse[0]):
+                evaluate(t, ppm, reflect)
+    best = max(hits, key=lambda h: h.share)
+    for ppm in np.arange(best.sim.px_per_m - coarse[1], best.sim.px_per_m + coarse[1] + 1e-9, fine[1]):
+        for t in np.arange(best.t_offset - coarse[0], best.t_offset + coarse[0] + 1e-9, fine[0]):
+            evaluate(t, ppm, best.sim.reflect)
+    return sorted(hits, key=lambda h: -h.share)
+
+
 def refine_similarity(
     points_by_frame: list[tuple[float, np.ndarray]],
     gti: GtIndex,
@@ -342,8 +540,69 @@ def refine_similarity(
             r = np.hypot(*(sim.to_m(src) - dst).T)
             c = max(np.median(r) * 1.5, 0.3)
             w = np.where(r <= c, 1.0, c / np.maximum(r, 1e-9))
-            sim = fit_similarity(src, dst, sim.reflect, w)
+            # the fit is linear in undistorted pixels; the lens term is kept as it is
+            sim = fit_similarity(sim.undistort(src), dst, sim.reflect, w).with_lens(sim)
     return sim, src, dst
+
+
+def fit_image_terms(
+    fits: dict,
+    gates_m=(6.0, 4.0, 3.0, 2.0, 1.5, 1.0),
+    iters_per_gate: int = 2,
+    frame_step: int = 2,
+    bound: float = 0.3,
+) -> tuple[dict[str, Similarity], dict]:
+    """Lens (k1) and tilt (p1, p2) shared by all files of one clip; each file keeps its own similarity.
+
+    `fits`: name -> (points_by_frame, GtIndex, Alignment) with each file's time offset already found.
+    All files of a clip are seen through one camera at one attitude, so the image-space terms are
+    common and the files' different parts of the frame constrain them together. Robust least squares
+    (Huber) over mutual-nearest-neighbour pairs, re-paired at each gate. Returns the new similarities
+    and a record of the fit.
+    """
+    from scipy.optimize import least_squares  # noqa: PLC0415
+
+    names = list(fits)
+    first = fits[names[0]][2].sim
+    img = np.array([first.k1, first.p1, first.p2], float)
+    sims = {s: fits[s][2].sim for s in names}
+    history = []
+
+    def build(x, i, s):
+        ls, th, tx, ty = x[3 + 4 * i : 7 + 4 * i]
+        return replace(sims[s], scale=float(np.exp(ls)), theta=float(th), tx=float(tx), ty=float(ty),
+                       k1=float(x[0]), p1=float(x[1]), p2=float(x[2]))  # fmt: skip
+
+    for gate in gates_m:
+        for _ in range(iters_per_gate):
+            pairs = {}
+            for s in names:
+                pbf, gti, al = fits[s]
+                cur = replace(sims[s], k1=float(img[0]), p1=float(img[1]), p2=float(img[2]))
+                pairs[s] = _pairs(pbf[::frame_step], gti, cur, al.t_offset, al.rate, gate)[:2]
+            if min(len(p[0]) for p in pairs.values()) < 30:
+                continue
+            x0 = np.concatenate(
+                [np.clip(img, -bound, bound)]
+                + [[np.log(sims[s].scale), sims[s].theta, sims[s].tx, sims[s].ty] for s in names]
+            )
+
+            def resid(x, pairs=pairs):
+                return np.concatenate(
+                    [(build(x, i, s).to_m(p[0]) - p[1]).ravel() for i, (s, p) in enumerate(pairs.items())]
+                )
+
+            n = len(x0)
+            lb = np.r_[[-bound] * 3, [-np.inf] * (n - 3)]
+            ub = np.r_[[bound] * 3, [np.inf] * (n - 3)]
+            r = least_squares(resid, x0, loss="huber", f_scale=0.3, bounds=(lb, ub), x_scale="jac", max_nfev=200)
+            img = r.x[:3]
+            sims = {s: build(r.x, i, s) for i, s in enumerate(names)}
+            res = np.hypot(*resid(r.x).reshape(-1, 2).T)
+            history.append({"gate_m": gate, "pairs": int(len(res)), "median_m": float(np.median(res)),
+                            "k1": float(img[0]), "p1": float(img[1]), "p2": float(img[2])})  # fmt: skip
+    info = {"k1": float(img[0]), "p1": float(img[1]), "p2": float(img[2]), "bound": bound, "history": history}
+    return sims, info
 
 
 def refine_time(
@@ -385,13 +644,15 @@ def refine_joint(
     sub = points_by_frame[::frame_step]
     centre, half = t_offset, span_s
     best = (sim, t_offset, np.inf)
+    start = sim
     for step in steps_s:
         for cand in np.arange(centre - half, centre + half + 1e-9, step):
-            s2, _, _ = refine_similarity(sub, gti, best[0], float(cand), rate, gates_m=gates_m, iters_per_gate=2)
-            med, n, _ = residual(sub, gti, s2, float(cand), rate, gates_m[-1])
-            if n >= 20 and med < best[2]:
-                best = (s2, float(cand), med)
-        centre, half = best[1], step * 2
+            s2, src, _ = refine_similarity(sub, gti, start, float(cand), rate, gates_m=gates_m, iters_per_gate=2)
+            # every point counts (truncated cost), not only the matched ones (see truncated_cost)
+            cost = truncated_cost(sub, gti, s2, float(cand), rate, gates_m[-1])
+            if len(src) >= 20 and cost < best[2]:
+                best = (s2, float(cand), cost)
+        centre, half, start = best[1], step * 2, best[0]
     s2, _, _ = refine_similarity(points_by_frame, gti, best[0], best[1], rate, gates_m=gates_m)
     med, _, _ = residual(points_by_frame, gti, s2, best[1], rate, gates_m[-1])
     return s2, best[1], med
