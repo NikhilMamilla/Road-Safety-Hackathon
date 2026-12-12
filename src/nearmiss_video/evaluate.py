@@ -1,7 +1,11 @@
 """Evaluate video-derived trajectories against the published ones, on a held-out clip.
 
-    python -m nearmiss_video.evaluate --clip Del4                     # model trained without Del4
-    python -m nearmiss_video.evaluate --clip Del4 --device cpu --max-frames 60
+    python -m nearmiss_video.evaluate                                  # all clips, each by the model trained without it
+    python -m nearmiss_video.evaluate --clip Del4 --threshold 0.3      # one clip, fixed score threshold
+    python -m nearmiss_video.evaluate --clip Del4 --device cpu --max-frames 60 --threshold 0.3
+
+Score threshold: by default each clip's operating threshold is the one with the best two-wheeler F1
+on the other clips, so no clip's threshold is tuned on that clip.
 
 Everything is scored inside the region the reference files cover (their carriageways): vehicles on
 service roads exist in the video but in no CSV. Writes results/video_eval/<clip>/ (metrics.json,
@@ -106,6 +110,9 @@ def match(gt_xy, gt_vt, pr_xy) -> list[tuple[int, int, float]]:
 # ----------------------------------------------------------------------------------- detection
 
 
+WARMUP = 5
+
+
 def detect_clip(clip: str, weights: Path, device: str, max_frames: int | None, threshold: float = 0.15, work=WORK):
     """Run the detector on every frame; returns per-frame rows (x_ref_px, y_ref_px, class, score) and timing."""
     import cv2  # noqa: PLC0415
@@ -137,8 +144,9 @@ def detect_clip(clip: str, weights: Path, device: str, max_frames: int | None, t
         if det.device.type == "cuda":
             torch.cuda.synchronize()
         t2 = time.perf_counter()
-        t_decode += t1 - t0
-        t_infer += t2 - t1
+        if len(idx) > WARMUP:  # the first frames include cuDNN kernel selection
+            t_decode += t1 - t0
+            t_infer += t2 - t1
         r = r[over[r[:, 1].astype(int).clip(0, 1079), r[:, 0].astype(int).clip(0, 1919)] > 0]
         ref = apply_affine(z["A"][i], r[:, :2]) if len(r) else np.zeros((0, 2))
         out.append(np.column_stack([ref, r[:, 2:4]]) if len(r) else np.zeros((0, 4)))
@@ -147,8 +155,9 @@ def detect_clip(clip: str, weights: Path, device: str, max_frames: int | None, t
         "half_precision": det.half,
         "frames": len(frames),
         "repeated_frames_skipped": n_rep,
-        "detector_fps": len(idx) / t_infer if t_infer else None,
-        "jpeg_decode_ms_per_frame": 1000 * t_decode / max(len(idx), 1),
+        "detector_fps": (len(idx) - WARMUP) / t_infer if t_infer else None,
+        "jpeg_decode_ms_per_frame": 1000 * t_decode / max(len(idx) - WARMUP, 1),
+        "timing_excludes_first_frames": WARMUP,
         "peak_vram_mb": int(torch.cuda.max_memory_allocated() / 2**20) if det.device.type == "cuda" else None,
     }
     idx = np.array(idx, int)
@@ -164,8 +173,22 @@ def in_roi(roi: np.ndarray, px: np.ndarray) -> np.ndarray:
     return res
 
 
-def detection_metrics(geo, gtis, roi, dets, times, score_thr: float = 0.45) -> tuple[dict, list]:
+def frame_reference(geo: ClipGeometry, gtis: dict[str, GtIndex]):
+    """gt_frame with a per-time cache: sweeps and the scoring passes look up the same frames many times."""
+    memo: dict[float, tuple] = {}
+
+    def at(t: float):
+        k = round(float(t), 6)
+        if k not in memo:
+            memo[k] = gt_frame(geo, gtis, t)
+        return memo[k]
+
+    return at
+
+
+def detection_metrics(geo, gtis, roi, dets, times, score_thr: float = 0.45, ref=None) -> tuple[dict, list]:
     """Per-class recall (by reference class), precision (by predicted class), confusion, per-frame misses."""
+    ref = ref or frame_reference(geo, gtis)
     tp_by_gt = {c: 0 for c in CLASSES}
     n_by_gt = {c: 0 for c in CLASSES}
     tp_by_pr = {c: 0 for c in CLASSES}
@@ -175,7 +198,7 @@ def detection_metrics(geo, gtis, roi, dets, times, score_thr: float = 0.45) -> t
     for t, d in zip(times, dets, strict=True):
         d = d[d[:, 3] >= score_thr]
         d = d[in_roi(roi, d[:, :2])] if len(d) else d
-        keys, gxy, gvt, _ = gt_frame(geo, gtis, t)
+        keys, gxy, gvt, _ = ref(t)
         pxy = geo.sim.to_m(d[:, :2]) if len(d) else np.zeros((0, 2))
         pcls = [CLASSES[int(c)] for c in d[:, 2]] if len(d) else []
         m = match(gxy, gvt, pxy)
@@ -223,6 +246,63 @@ def detection_metrics(geo, gtis, roi, dets, times, score_thr: float = 0.45) -> t
     return res, per_frame
 
 
+SWEEP = tuple(round(0.15 + 0.05 * i, 2) for i in range(10))  # 0.15 ... 0.60
+
+
+def _f1(p, r):
+    return 2 * p * r / (p + r) if p and r else 0.0
+
+
+def threshold_sweep(geo, gtis, roi, dets, times, thresholds=SWEEP, ref=None) -> list[dict]:
+    """Detection recall/precision/F1 (overall and two-wheeler) at several score thresholds."""
+    ref = ref or frame_reference(geo, gtis)
+    rows = []
+    for thr in thresholds:
+        m, _ = detection_metrics(geo, gtis, roi, dets, times, thr, ref)
+        p2 = [m["precision_by_predicted_class"].get(c) for c in TWO]
+        n2 = sum(p["n"] for p in p2 if p)
+        r2 = m["two_wheeler_recall"]
+        pr2 = sum(p["precision"] * p["n"] for p in p2 if p) / n2 if n2 else None
+        rows.append(
+            {
+                "threshold": thr,
+                "recall": m["overall"]["recall"],
+                "precision": m["overall"]["precision"],
+                "f1": _f1(m["overall"]["precision"], m["overall"]["recall"]),
+                "two_wheeler_recall": r2,
+                "two_wheeler_precision": pr2,
+                "two_wheeler_f1": _f1(pr2, r2),
+            }
+        )
+    return rows
+
+
+def pick_threshold(sweeps: dict[str, list[dict]], exclude: str | None) -> tuple[float, list[str]]:
+    """Threshold with the best mean two-wheeler F1 over the clips other than `exclude` (each scored by its own
+    held-out model), so a clip's operating point is never chosen on that clip."""
+    used = sorted(c for c in sweeps if c != exclude)
+    if not used:
+        raise ValueError("threshold selection needs the sweep of at least one other clip")
+    grid = [r["threshold"] for r in sweeps[used[0]]]
+    score = {
+        thr: np.mean([next(r["two_wheeler_f1"] for r in sweeps[c] if r["threshold"] == thr) for c in used])
+        for thr in grid
+    }
+    return max(grid, key=lambda thr: (score[thr], -thr)), used
+
+
+def save_detections(dets, times, idx, path: Path) -> None:
+    """Raw detections (score >= the detector threshold) per scored frame, for offline re-analysis."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = [np.column_stack([np.full(len(d), k), d]) for k, d in enumerate(dets) if len(d)]
+    np.savez_compressed(
+        path,
+        rows=np.concatenate(rows) if rows else np.zeros((0, 5)),  # k, x_ref_px, y_ref_px, class, score
+        t=np.asarray(times),
+        frame_index=np.asarray(idx),
+    )
+
+
 # ------------------------------------------------------------------------------------ tracking
 
 
@@ -237,8 +317,9 @@ def run_tracker(geo, roi, dets, times, cfg=None):
     return tr.result()
 
 
-def tracking_metrics(geo, gtis, tracks, times) -> dict:
+def tracking_metrics(geo, gtis, tracks, times, ref=None) -> dict:
     """CLEAR-MOT style counts on the frames where tracks report positions; ID switches per reference track."""
+    ref = ref or frame_reference(geo, gtis)
     pos = {}
     for tr in tracks:
         for t, x, y, _ in tr.history:
@@ -247,7 +328,7 @@ def tracking_metrics(geo, gtis, tracks, times) -> dict:
     fn = fp = idsw = n_gt = 0
     errs, pairs = [], {}
     for t in times:
-        keys, gxy, gvt, _ = gt_frame(geo, gtis, t)
+        keys, gxy, gvt, _ = ref(t)
         p = pos.get(round(float(t), 6), [])
         pxy = np.array([(x, y) for _, x, y in p]).reshape(-1, 2)
         pid = [i for i, _, _ in p]
@@ -398,10 +479,14 @@ def compare_engine(ref: pd.DataFrame, vid: pd.DataFrame, out: Path, clip: str) -
 # ---------------------------------------------------------------------------------- failures
 
 
-def save_failures(clip: str, per_frame: list, geo, dets, times, idx, out: Path, n: int = 3, work=WORK) -> list[str]:
+def save_failures(
+    clip: str, per_frame: list, geo, dets, times, idx, out: Path, n: int = 3, work=WORK, score_thr: float = 0.45
+) -> list[str]:
     """The frames with the most missed reference vehicles, annotated: missed = red ring, detected = green dot."""
     import cv2  # noqa: PLC0415
 
+    for old in out.glob(f"{clip}_t*.jpg"):  # frames of an earlier run of this clip
+        old.unlink()
     z = np.load(work / clip / "labels.npz")
     frames = sorted((work / clip / "frames").glob("*.jpg"))
     order = np.argsort([-len(p["missed"]) for p in per_frame])
@@ -420,7 +505,7 @@ def save_failures(clip: str, per_frame: list, geo, dets, times, idx, out: Path, 
             cv2.circle(img, (int(p[0]), int(p[1])), 12, (0, 0, 255), 2)
             cv2.putText(img, vt[:5], (int(p[0]) + 12, int(p[1])), 0, 0.45, (0, 0, 255), 1)
         d = dets[i]
-        d = d[d[:, 3] >= 0.45] if len(d) else d
+        d = d[d[:, 3] >= score_thr] if len(d) else d
         for x, y in apply_affine(Ainv, d[:, :2]) if len(d) else []:
             cv2.circle(img, (int(x), int(y)), 3, (0, 255, 0), -1)
         name = f"{clip}_t{times[i]:05.2f}s_missed{len(per_frame[i]['missed'])}.jpg"
@@ -432,24 +517,72 @@ def save_failures(clip: str, per_frame: list, geo, dets, times, idx, out: Path, 
 # ---------------------------------------------------------------------------------------- main
 
 
-def evaluate(clip: str, weights: Path | None, device: str = "cuda", max_frames: int | None = None) -> dict:
+@dataclass
+class Detected:
+    """First pass of an evaluation: detections on every scored frame, plus the threshold sweep."""
+
+    clip: str
+    weights: Path
+    out: Path
+    geo: ClipGeometry
+    gts: dict
+    gtis: dict
+    roi: np.ndarray
+    ref: object
+    dets: list
+    times: np.ndarray
+    idx: np.ndarray
+    perf: dict
+    sweep: list
+    seconds: float
+
+
+def detect_pass(clip: str, weights: Path | None, device: str = "cuda", max_frames: int | None = None) -> Detected:
     import cv2  # noqa: PLC0415
 
     from nearmiss_video.groundtruth import load  # noqa: PLC0415
-    from nearmiss_video.totable import load_video_tracks, raw_table, to_dataset_csv  # noqa: PLC0415
 
-    weights = weights or WORK / "models" / f"holdout_{clip}.pt"
-    out = OUT / clip
+    weights = Path(weights or WORK / "models" / f"holdout_{clip}.pt")
+    # a partial run (--max-frames, e.g. a CPU timing run) must not overwrite the full run's outputs
+    out = OUT / clip if max_frames is None else OUT / clip / f"partial_{device}_{max_frames}"
     geo = ClipGeometry.load(clip)
     gts = {s: load(s) for s in geo.sites}
     gtis = {s: GtIndex(g) for s, g in gts.items()}
     roi = cv2.imread(str(WORK / clip / "roi.png"), cv2.IMREAD_GRAYSCALE)
     t0 = time.perf_counter()
     dets, times, perf, idx = detect_clip(clip, weights, device, max_frames)
-    det_m, per_frame = detection_metrics(geo, gtis, roi, dets, times)
-    tracks = run_tracker(geo, roi, dets, times)
-    trk = tracking_metrics(geo, gtis, tracks, times)
+    save_detections(dets, times, idx, out / "detections.npz")
+    ref = frame_reference(geo, gtis)
+    sweep = threshold_sweep(geo, gtis, roi, dets, times, ref=ref)
+    secs = time.perf_counter() - t0
+    return Detected(clip, weights, out, geo, gts, gtis, roi, ref, dets, times, idx, perf, sweep, secs)
+
+
+def evaluate(
+    clip: str,
+    weights: Path | None,
+    device: str = "cuda",
+    max_frames: int | None = None,
+    threshold: float = 0.45,
+    threshold_rule: str = "fixed",
+    detected: Detected | None = None,
+) -> dict:
+    from nearmiss_video.totable import load_video_tracks, raw_table, to_dataset_csv  # noqa: PLC0415
+    from nearmiss_video.tracker import TrackerConfig  # noqa: PLC0415
+
+    dp = detected or detect_pass(clip, weights, device, max_frames)
+    geo, gts, gtis, roi, dets, times, idx, out = dp.geo, dp.gts, dp.gtis, dp.roi, dp.dets, dp.times, dp.idx, dp.out
+    phase = {"detect_and_sweep": round(dp.seconds, 1)}
+    t0 = time.perf_counter()
+    det_m, per_frame = detection_metrics(geo, gtis, roi, dets, times, threshold, dp.ref)
+    det_m["threshold_rule"] = threshold_rule
+    det_m["threshold_sweep"] = dp.sweep
+    # the operating threshold is also the tracker's first-stage / birth threshold
+    tracks = run_tracker(geo, roi, dets, times, TrackerConfig(high=threshold, low=min(0.15, threshold)))
+    trk = tracking_metrics(geo, gtis, tracks, times, dp.ref)
     v2r = trk.pop("video_to_reference")
+    phase["detection_and_tracking_metrics"] = round(time.perf_counter() - t0, 1)
+    t0 = time.perf_counter()
     t_lo, t_hi = float(times[0]), float(times[-1])
     ref_csv = write_reference_csv(reference_raw(geo, gts, t_lo, t_hi), out / "reference_tracks.csv")
     ref = load_video_tracks(ref_csv, f"{clip}_reference")
@@ -460,11 +593,18 @@ def evaluate(clip: str, weights: Path | None, device: str = "cuda", max_frames: 
     vid = load_video_tracks(vid_csv, f"{clip}_video")
     # speeds compared in primary-file time: map reference keys to their rows in `ref`
     spd = speed_error(ref, vid, v2r)
+    phase["tables_and_speed"] = round(time.perf_counter() - t0, 1)
+    t0 = time.perf_counter()
     eng = compare_engine(ref, vid, out / "engine", clip)
-    fails = save_failures(clip, per_frame, geo, dets, times, idx, ROOT / "docs" / "video_failure_cases")
+    phase["engine_comparison"] = round(time.perf_counter() - t0, 1)
+    fails = []
+    if out == OUT / clip:  # full runs only
+        fails = save_failures(
+            clip, per_frame, geo, dets, times, idx, ROOT / "docs" / "video_failure_cases", score_thr=threshold
+        )
     res = {
         "clip": clip,
-        "weights": str(Path(weights).name),
+        "weights": dp.weights.name,
         "reference_files": geo.sites,
         "video_window_s": [t_lo, t_hi],
         "primary_file_window_s": [float(al.csv_time(t_lo)), float(al.csv_time(t_hi))],
@@ -472,9 +612,10 @@ def evaluate(clip: str, weights: Path | None, device: str = "cuda", max_frames: 
         "tracking": trk,
         "speed_error": spd,
         "engine_comparison": eng,
-        "performance": perf,
+        "performance": dp.perf,
         "failure_frames": fails,
-        "runtime_s": round(time.perf_counter() - t0, 1),
+        "phase_seconds": phase,
+        "runtime_s": round(sum(phase.values()), 1),
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
@@ -487,10 +628,24 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--weights", type=Path, default=None, help="default: the model trained without this clip")
     ap.add_argument("--device", default="cuda", choices=["cuda", "cpu"])
     ap.add_argument("--max-frames", type=int, default=None)
+    ap.add_argument(
+        "--threshold",
+        default="cv",
+        help="detection score threshold, or 'cv' (default): for each clip, the threshold with the best\n"
+        "two-wheeler F1 on the OTHER clips listed (needs at least two clips)",
+    )
     args = ap.parse_args(argv)
+    passes = {c: detect_pass(c, args.weights, args.device, args.max_frames) for c in args.clip}
+    sweeps = {c: p.sweep for c, p in passes.items()}
     for c in args.clip:
-        r = evaluate(c, args.weights, args.device, args.max_frames)
+        if args.threshold == "cv":
+            thr, used = pick_threshold(sweeps, exclude=c)
+            rule = "best mean two-wheeler F1 on " + ", ".join(used) + f" (each with its own held-out model): {thr}"
+        else:
+            thr, rule = float(args.threshold), "fixed"
+        r = evaluate(c, None, threshold=thr, threshold_rule=rule, detected=passes.pop(c))
         brief = {k: r[k] for k in ("clip", "runtime_s")}
+        brief["threshold"] = thr
         brief["recall"] = r["detection"]["overall"]["recall"]
         brief["precision"] = r["detection"]["overall"]["precision"]
         brief["two_wheeler_recall"] = r["detection"]["two_wheeler_recall"]

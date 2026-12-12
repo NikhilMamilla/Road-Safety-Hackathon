@@ -210,7 +210,7 @@ def run(args) -> dict:
     from nearmiss_video.detector import Detector  # noqa: PLC0415
     from nearmiss_video.stabilize import Stabilizer  # noqa: PLC0415
     from nearmiss_video.totable import load_video_tracks, raw_table, to_dataset_csv  # noqa: PLC0415
-    from nearmiss_video.tracker import Tracker  # noqa: PLC0415
+    from nearmiss_video.tracker import Tracker, TrackerConfig  # noqa: PLC0415
     from nearmiss_video.video import overlay_mask  # noqa: PLC0415
 
     t_start = time.perf_counter()
@@ -264,7 +264,10 @@ def run(args) -> dict:
         chunks.append(np.load(path))
 
     t_track = time.perf_counter()
-    tr = Tracker()
+    cfg = TrackerConfig()
+    if args.score_threshold is not None:
+        cfg = TrackerConfig(high=args.score_threshold, low=min(cfg.low, args.score_threshold))
+    tr = Tracker(cfg)
     n_frames = n_seen = n_repeat = n_reg_fail = 0
     for z in chunks:
         n_seen += int(z["n_seen"])
@@ -312,6 +315,7 @@ def run(args) -> dict:
         "device": str(det.device),
         "half_precision": det.half,
         "fast": bool(args.fast),
+        "score_threshold": cfg.high,
         "calibration": calib.describe(),
         "roi": "file" if args.roi else ("clip" if roi is not None else None),
         "overlays_masked": overlays,
@@ -347,6 +351,12 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--roi", default=None, help="PNG mask in first-frame pixels: white = analyse")
     ap.add_argument("--mask", type=parse_box, action="append", help="screen-fixed overlay x0,y0,x1,y1 (repeatable)")
     ap.add_argument("--fast", action="store_true", help="about 10 frames/s and cheaper registration")
+    ap.add_argument(
+        "--score-threshold",
+        type=float,
+        default=None,
+        help="detection score that can start or lead a track (default: the cross-validated value in tracker.py)",
+    )
     ap.add_argument("--chunk-s", type=float, default=60.0)
     ap.add_argument("--t0", type=float, default=0.0)
     ap.add_argument("--t1", type=float, default=None)

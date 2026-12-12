@@ -41,6 +41,20 @@ class ClipData:
         self.overlays = CLIPS[clip].overlays
 
 
+def photometric(crop: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Flight-to-flight appearance changes: white balance, saturation, exposure, softness (uint8 BGR in/out)."""
+    import cv2  # noqa: PLC0415
+
+    x = crop.astype(np.float32)
+    x *= rng.uniform(0.88, 1.12, 3)  # per-channel gain (white balance)
+    grey = x.mean(axis=2, keepdims=True)
+    x = grey + (x - grey) * rng.uniform(0.6, 1.3)  # saturation
+    x = x * rng.uniform(0.8, 1.2) + rng.uniform(-20, 20)  # contrast, brightness
+    if rng.random() < 0.3:  # softer picture: lower bitrate or focus
+        x = cv2.GaussianBlur(x, (0, 0), float(rng.uniform(0.5, 1.2)))
+    return np.clip(x, 0, 255).astype(np.uint8)
+
+
 def _sample(data: ClipData, rng: np.random.Generator):
     import cv2  # noqa: PLC0415
 
@@ -54,7 +68,9 @@ def _sample(data: ClipData, rng: np.random.Generator):
     roi = cv2.warpAffine(data.roi_ref, Ainv, (w, h), flags=cv2.INTER_NEAREST)
     roi &= overlay_mask(img.shape, data.overlays)
     lab = data.by_frame.get(fi, np.zeros((0, 7)))
-    s = float(rng.uniform(0.9, 1.1))  # scale jitter: altitude / site differences
+    # scale jitter, log-uniform 0.75-1.33: the sample flights span 10-12 px/m and a new site's altitude
+    # differs again; +-10% left the held-out clips' two-wheelers below the training size range
+    s = float(np.exp(rng.uniform(np.log(0.75), np.log(1.33))))
     size = int(round(CROP / s))
     ys, xs = np.nonzero(roi[::8, ::8])
     k = int(rng.integers(len(ys)))
@@ -71,8 +87,7 @@ def _sample(data: ClipData, rng: np.random.Generator):
         crop, m, xy[:, 0] = crop[:, ::-1], m[:, ::-1], CROP - 1 - xy[:, 0]
     if rng.random() < 0.5:
         crop, m, xy[:, 1] = crop[::-1], m[::-1], CROP - 1 - xy[:, 1]
-    crop = np.ascontiguousarray(crop).astype(np.float32)
-    crop = np.clip(crop * rng.uniform(0.8, 1.2) + rng.uniform(-20, 20), 0, 255).astype(np.uint8)
+    crop = photometric(np.ascontiguousarray(crop), rng)
     hm, cells, offs = make_targets(xy, cls, (CROP, CROP), data.px_per_m * CROP / size)
     weight = (m[::STRIDE, ::STRIDE] > 0).astype(np.float32)[None]
     return crop, hm, weight, cells, offs
