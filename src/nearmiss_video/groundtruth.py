@@ -49,8 +49,11 @@ def build(site: str, gt_dir: Path = GT_DIR) -> Path:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("sites", nargs="*", choices=list(SUBDIR), help="default: all six")
+    ap.add_argument("sites", nargs="*", help=f"any of {', '.join(SUBDIR)}; default: all six")
     args = ap.parse_args(argv)
+    bad = [s for s in args.sites if s not in SUBDIR]
+    if bad:
+        ap.error(f"unknown site(s) {bad}; choose from {list(SUBDIR)}")
     for s in args.sites or list(SUBDIR):
         t0 = time.perf_counter()
         print(f"{s}: {build(s)} ({time.perf_counter() - t0:.0f} s)", flush=True)

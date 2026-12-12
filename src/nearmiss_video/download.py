@@ -57,9 +57,12 @@ def fetch(name: str, out_dir: Path) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("clips", nargs="*", choices=list(CLIPS), help="default: all three")
+    ap.add_argument("clips", nargs="*", help=f"any of {', '.join(CLIPS)}; default: all three")
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "raw" / "videos")
     args = ap.parse_args(argv)
+    bad = [c for c in args.clips if c not in CLIPS]
+    if bad:  # validated here: argparse rejects an empty list when nargs="*" is combined with choices
+        ap.error(f"unknown clip(s) {bad}; choose from {list(CLIPS)}")
     try:
         for c in args.clips or list(CLIPS):
             fetch(c, args.out)
