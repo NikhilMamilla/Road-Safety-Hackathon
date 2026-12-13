@@ -1,0 +1,24 @@
+# The `api` service. Used on its own or layered onto the root compose file (which is not edited):
+#   docker compose -f api/compose.yaml up --build api
+#   docker compose -f docker-compose.yml -f api/compose.yaml up api
+# By default it serves the committed sample; point RESULTS_DIR at a full results/ folder for real sites.
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    image: nearmiss-api:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NEARMISS_RESULTS_DIR: /data/results
+    volumes:
+      - ${RESULTS_DIR:-../data/sample/results}:/data/results:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    user: "1000:1000"
+    restart: unless-stopped
