@@ -1,6 +1,8 @@
 name: ci
-# Runs on pull requests and on demand only (no push trigger).
+# Runs on pull requests, on every push to main, and on demand.
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

@@ -80,10 +80,11 @@ mentioning tools in docs, made at the project lead's request.
 
 **Reason.** Precision computed from those labels would otherwise read as independent human ground truth.
 
-## 2026-12-11: CI runs on pull requests and on demand only
+## 2026-12-14: CI runs on pull requests, on pushes to main, and on demand
 
-The workflow has no push trigger, so `main` is checked with a manual `workflow_dispatch` run. Dependency
-versions are pinned in `constraints.txt`, which CI, the Docker image, the Makefile and the README use.
+Earlier (2026-12-11) the workflow had no push trigger, so `main` was checked by hand with `workflow_dispatch`. Commits go to
+`main` directly now, so every push to `main` runs the tests as well. Dependency versions are pinned in `constraints.txt`, which
+CI, the Docker image, the Makefile and the README use.
 
 ## 2026-12-12: the dashboard PR was merged into main by the project lead
 
