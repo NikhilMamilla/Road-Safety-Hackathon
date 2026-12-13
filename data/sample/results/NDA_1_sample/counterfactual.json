@@ -1,0 +1,252 @@
+{
+ "schema_version": "1.1.0",
+ "site": "NDA_1_sample",
+ "label": "model-based first-order estimate, not an observed effect",
+ "zone": {
+  "x_min": 75.0,
+  "x_max": 100.0,
+  "y_min": 65.0,
+  "y_max": 90.0
+ },
+ "cap_kmh": 17.8843,
+ "n_tracks_slowed": 35,
+ "serious_moderate_tw": {
+  "observed_all": 33,
+  "counterfactual_all": 43,
+  "change_all": 10,
+  "observed_in_zone": 12,
+  "counterfactual_in_zone": 20,
+  "change_in_zone": 8
+ },
+ "assumptions": "Paths unchanged; only speeds above the cap inside the zone are reduced; later positions are delayed by the time lost; other road users do not react; volumes unchanged. Not validated. '_all' counts cover the tracks within 30 m of the zone, not the whole site.",
+ "top_hotspot": {
+  "ix": 23,
+  "iy": 7,
+  "x_min": 85.0,
+  "x_max": 90.0,
+  "y_min": 75.0,
+  "y_max": 80.0
+ },
+ "cap_definition": "cap = fraction x the 85th percentile of instantaneous speed over every vehicle position (all classes, every 0.1 s frame) inside the top-ranked 5 m hotspot cell; the cap applies to every vehicle inside the zone (the cell padded by 10 m on each side)",
+ "speed_p85_kmh": 29.8071,
+ "n_speed_samples": 220,
+ "zone_pad_m": 10.0,
+ "subset_radius_m": 30.0,
+ "n_tracks_simulated": 116,
+ "subset_check": {
+  "full_run_in_cell": 5,
+  "subset_in_cell": 5,
+  "match": true
+ },
+ "ci_method": "paired block bootstrap: 60 s blocks by event start, 500 resamples, seed 20270102; the same blocks are drawn for observed and counterfactual",
+ "scenarios": [
+  {
+   "footprint_scale": 0.8,
+   "cap_fraction": 0.8,
+   "cap_kmh": 23.8457,
+   "n_tracks_slowed": 21,
+   "observed_in_cell": 5,
+   "counterfactual_in_cell": 5,
+   "change_in_cell": 0,
+   "change_in_cell_ci95": [
+    0.0,
+    0.0
+   ],
+   "pct_change_in_cell": 0.0,
+   "observed_in_zone": 11,
+   "counterfactual_in_zone": 11,
+   "change_in_zone": 0,
+   "change_in_zone_ci95": [
+    -2.0,
+    2.0
+   ],
+   "observed_subset": 24,
+   "counterfactual_subset": 25
+  },
+  {
+   "footprint_scale": 0.8,
+   "cap_fraction": 0.6,
+   "cap_kmh": 17.8843,
+   "n_tracks_slowed": 35,
+   "observed_in_cell": 5,
+   "counterfactual_in_cell": 7,
+   "change_in_cell": 2,
+   "change_in_cell_ci95": [
+    0.0,
+    4.0
+   ],
+   "pct_change_in_cell": 40.0,
+   "observed_in_zone": 11,
+   "counterfactual_in_zone": 18,
+   "change_in_zone": 7,
+   "change_in_zone_ci95": [
+    6.0,
+    8.0
+   ],
+   "observed_subset": 24,
+   "counterfactual_subset": 36
+  },
+  {
+   "footprint_scale": 0.8,
+   "cap_fraction": 0.4,
+   "cap_kmh": 11.9229,
+   "n_tracks_slowed": 41,
+   "observed_in_cell": 5,
+   "counterfactual_in_cell": 3,
+   "change_in_cell": -2,
+   "change_in_cell_ci95": [
+    -6.0,
+    2.0
+   ],
+   "pct_change_in_cell": -40.0,
+   "observed_in_zone": 11,
+   "counterfactual_in_zone": 19,
+   "change_in_zone": 8,
+   "change_in_zone_ci95": [
+    6.0,
+    10.0
+   ],
+   "observed_subset": 24,
+   "counterfactual_subset": 35
+  },
+  {
+   "footprint_scale": 1.0,
+   "cap_fraction": 0.8,
+   "cap_kmh": 23.8457,
+   "n_tracks_slowed": 21,
+   "observed_in_cell": 5,
+   "counterfactual_in_cell": 7,
+   "change_in_cell": 2,
+   "change_in_cell_ci95": [
+    0.0,
+    4.0
+   ],
+   "pct_change_in_cell": 40.0,
+   "observed_in_zone": 12,
+   "counterfactual_in_zone": 17,
+   "change_in_zone": 5,
+   "change_in_zone_ci95": [
+    4.0,
+    6.0
+   ],
+   "observed_subset": 33,
+   "counterfactual_subset": 38
+  },
+  {
+   "footprint_scale": 1.0,
+   "cap_fraction": 0.6,
+   "cap_kmh": 17.8843,
+   "n_tracks_slowed": 35,
+   "observed_in_cell": 5,
+   "counterfactual_in_cell": 8,
+   "change_in_cell": 3,
+   "change_in_cell_ci95": [
+    2.0,
+    4.0
+   ],
+   "pct_change_in_cell": 60.0,
+   "observed_in_zone": 12,
+   "counterfactual_in_zone": 20,
+   "change_in_zone": 8,
+   "change_in_zone_ci95": [
+    6.0,
+    10.0
+   ],
+   "observed_subset": 33,
+   "counterfactual_subset": 43
+  },
+  {
+   "footprint_scale": 1.0,
+   "cap_fraction": 0.4,
+   "cap_kmh": 11.9229,
+   "n_tracks_slowed": 41,
+   "observed_in_cell": 5,
+   "counterfactual_in_cell": 4,
+   "change_in_cell": -1,
+   "change_in_cell_ci95": [
+    -4.0,
+    2.0
+   ],
+   "pct_change_in_cell": -20.0,
+   "observed_in_zone": 12,
+   "counterfactual_in_zone": 20,
+   "change_in_zone": 8,
+   "change_in_zone_ci95": [
+    6.0,
+    10.0
+   ],
+   "observed_subset": 33,
+   "counterfactual_subset": 42
+  },
+  {
+   "footprint_scale": 1.2,
+   "cap_fraction": 0.8,
+   "cap_kmh": 23.8457,
+   "n_tracks_slowed": 21,
+   "observed_in_cell": 6,
+   "counterfactual_in_cell": 7,
+   "change_in_cell": 1,
+   "change_in_cell_ci95": [
+    0.0,
+    2.0
+   ],
+   "pct_change_in_cell": 16.6667,
+   "observed_in_zone": 17,
+   "counterfactual_in_zone": 19,
+   "change_in_zone": 2,
+   "change_in_zone_ci95": [
+    2.0,
+    2.0
+   ],
+   "observed_subset": 46,
+   "counterfactual_subset": 49
+  },
+  {
+   "footprint_scale": 1.2,
+   "cap_fraction": 0.6,
+   "cap_kmh": 17.8843,
+   "n_tracks_slowed": 35,
+   "observed_in_cell": 6,
+   "counterfactual_in_cell": 7,
+   "change_in_cell": 1,
+   "change_in_cell_ci95": [
+    0.0,
+    2.0
+   ],
+   "pct_change_in_cell": 16.6667,
+   "observed_in_zone": 17,
+   "counterfactual_in_zone": 23,
+   "change_in_zone": 6,
+   "change_in_zone_ci95": [
+    2.0,
+    10.0
+   ],
+   "observed_subset": 46,
+   "counterfactual_subset": 53
+  },
+  {
+   "footprint_scale": 1.2,
+   "cap_fraction": 0.4,
+   "cap_kmh": 11.9229,
+   "n_tracks_slowed": 41,
+   "observed_in_cell": 6,
+   "counterfactual_in_cell": 6,
+   "change_in_cell": 0,
+   "change_in_cell_ci95": [
+    -2.0,
+    2.0
+   ],
+   "pct_change_in_cell": 0.0,
+   "observed_in_zone": 17,
+   "counterfactual_in_zone": 29,
+   "change_in_zone": 12,
+   "change_in_zone_ci95": [
+    8.0,
+    16.0
+   ],
+   "observed_subset": 46,
+   "counterfactual_subset": 59
+  }
+ ],
+ "statement": "model-based first-order estimate, not an observed effect. cap 80% of p85: change in top cell +0% to +40% (CI excludes zero at 0 of 3 footprint scales; the sign changes with footprint scale (unstable)); cap 60% of p85: change in top cell +17% to +60% (CI excludes zero at 1 of 3 footprint scales); cap 40% of p85: change in top cell -40% to +0% (CI excludes zero at 0 of 3 footprint scales; the sign changes with footprint scale (unstable))."
+}

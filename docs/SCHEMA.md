@@ -1,9 +1,18 @@
-# JSON contract (schema_version 1.0.0, frozen)
+# JSON contract (schema_version 1.1.0, frozen)
 
 The API and dashboard read **only** these files. The machine-readable definitions are in
 [`docs/schema/*.schema.json`](schema/) (JSON Schema draft 2020-12, `additionalProperties: false`). Every
 output is validated against them when it is written and again in the tests. If a field has to change,
 bump `schema_version` and say so in this file. Never change a field silently.
+
+**Changelog.**
+- **1.1.0** (additive, backwards-compatible). `counterfactual.json` gains optional top-hotspot fields
+  (`top_hotspot`, `cap_definition`, `speed_p85_kmh`, `n_speed_samples`, `zone_pad_m`,
+  `subset_radius_m`, `n_tracks_simulated`, `subset_check`, `ci_method`, `scenarios`, `statement`).
+  The pipeline writes the file with `--with-counterfactual`, and `manifest.json` lists it when present.
+  Every schema now accepts `schema_version` "1.0.0" or "1.1.0", so files written under 1.0.0 still
+  validate. No field was removed, renamed or retyped.
+- **1.0.0**: first frozen contract.
 
 To start building without the raw data, use [`data/sample/results/`](../data/sample/results/). It is
 the full set of files for a 120 s excerpt of NDA_1 (real data, labelled `NDA_1_sample`).
@@ -39,7 +48,7 @@ results/
     reliability.json     bootstrap CIs, split-half, minutes-needed curve
     quality.json         data quality and coverage
     interventions.json   rules that fired, with evidence
-    counterfactual.json  optional (stretch), only if nearmiss.counterfactual was run
+    counterfactual.json  optional: speed caps at the top hotspot (pipeline --with-counterfactual)
     run_log.json         timings and memory: NOT part of the contract, not deterministic
 ```
 
@@ -169,9 +178,25 @@ ranking as settled.
   - `evidence[]`: {`metric`, `value`, `op`, `threshold`}.
   - `location`: a cell, or null.
 
-### counterfactual.json (optional, stretch)
-- `label`: always "model-based first-order estimate, not an observed effect". Show it.
-- Inputs: `zone`, `cap_kmh`, `n_tracks_slowed`.
-- `serious_moderate_tw`: {`observed_all`, `counterfactual_all`, `change_all`, `observed_in_zone`,
-  `counterfactual_in_zone`, `change_in_zone`}.
-- `assumptions`.
+### counterfactual.json (optional)
+- `label`: always "model-based first-order estimate, not an observed effect". Show it next to every
+  number from this file.
+- 1.0.0 fields, which hold the primary scenario (cap 60% of p85, footprint scale 1.0):
+  - `zone`, `cap_kmh`, `n_tracks_slowed`;
+  - `serious_moderate_tw`: {`observed_all`, `counterfactual_all`, `change_all`, `observed_in_zone`,
+    `counterfactual_in_zone`, `change_in_zone`}. For top-hotspot runs, `_all` covers the tracks within
+    `subset_radius_m` of the zone, not the whole site;
+  - `assumptions`.
+- 1.1.0 fields (top-hotspot runs; see [COUNTERFACTUAL.md](COUNTERFACTUAL.md)):
+  - `top_hotspot`: {`ix`, `iy`, `x_min`, `x_max`, `y_min`, `y_max`}, the rank-1 cell of `hotspots.json`.
+  - `cap_definition`, `speed_p85_kmh`, `n_speed_samples`. The cap is a fraction of the 85th-percentile
+    speed in that cell.
+  - `zone_pad_m`, `subset_radius_m`, `n_tracks_simulated`.
+  - `subset_check`: {`full_run_in_cell`, `subset_in_cell`, `match`}. It shows that re-simulating only
+    the nearby tracks reproduces the full run's count in the cell.
+  - `ci_method`.
+  - `scenarios[]`: one per (`footprint_scale` 0.8/1.0/1.2) × (`cap_fraction` 0.8/0.6/0.4). Each has
+    `cap_kmh`, `n_tracks_slowed`, `observed_in_cell`, `counterfactual_in_cell`, `change_in_cell`,
+    `change_in_cell_ci95` [lo, hi], `pct_change_in_cell` (null if 0 observed), the same three for
+    `_in_zone`, and `observed_subset`, `counterfactual_subset`.
+  - `statement`: plain-language verdict on sign consistency and whether the CIs exclude zero.

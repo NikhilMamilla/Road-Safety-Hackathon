@@ -1,9 +1,9 @@
 {
- "schema_version": "1.0.0",
+ "schema_version": "1.1.0",
  "risk_score_definition": "risk_score = serious + moderate events involving a two-wheeler per 1,000 two-wheeler tracks, with a 95% block-bootstrap interval (60 s blocks). It is a relative screening index for comparing sites under identical assumptions, NOT an absolute safety measure: it depends on class-default footprints (serious counts change up to 4x for +-20% box size), uncalibrated thresholds, and has not been validated against crashes.",
  "sites": [
   {
-   "schema_version": "1.0.0",
+   "schema_version": "1.1.0",
    "site": "NDA_1_sample",
    "duration_s": 119.9,
    "n_tracks": 144,

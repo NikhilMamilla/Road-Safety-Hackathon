@@ -47,8 +47,13 @@ def failure_cases(events: pd.DataFrame, per_kind: int = 5, parallel_min_s: float
     return pd.concat(out, ignore_index=True) if out else events.head(0).assign(kind=[])
 
 
-def plot_event(tracks: pd.DataFrame, ev: dict, path: Path, caption: str = "", pad_s: float = 3.0) -> Path:
-    """Both trajectories around the event, footprints at the reference time, and the key metrics."""
+def plot_event(
+    tracks: pd.DataFrame, ev: dict, path: Path, caption: str = "", pad_s: float = 3.0, margin_m: float = 8.0
+) -> Path:
+    """Both trajectories around the event, footprints at the reference time, and the key metrics.
+
+    The view is zoomed to the two paths over the event window plus `margin_m`, so the interaction is legible.
+    """
     import matplotlib
 
     matplotlib.use("Agg")
@@ -60,20 +65,32 @@ def plot_event(tracks: pd.DataFrame, ev: dict, path: Path, caption: str = "", pa
     for _, o in others.iterrows():
         c = rect_corners(o["x"], o["y"], o["heading_rad"], o["w"], o["l"])
         ax.fill(c[..., 0], c[..., 1], color="0.85", zorder=1)
+    xs, ys = [float(ev["x"])], [float(ev["y"])]
     for tid, color, role in ((ev["a_id"], "tab:blue", "a"), (ev["b_id"], "tab:orange", "b")):
         g = tracks[(tracks["track_id"] == tid) & tracks["t"].between(t0, t1)]
         if g.empty:
             continue
+        xs += [g["x"].min(), g["x"].max()]
+        ys += [g["y"].min(), g["y"].max()]
         ax.plot(g["x"], g["y"], color=color, lw=1.2, zorder=2)
         ax.plot(g["x"].iat[0], g["y"].iat[0], "o", color=color, ms=3)
         now = g.iloc[(g["t"] - tr).abs().argmin()]
         c = rect_corners(now["x"], now["y"], now["heading_rad"], now["w"], now["l"])
-        ax.fill(c[..., 0], c[..., 1], color=color, alpha=0.6, zorder=3, label=f"{role}: {g['vtype'].iat[0]} #{tid}")
+        label = f"{role}: {g['vtype'].iat[0]} #{tid}, {now['speed_ms'] * 3.6:.0f} km/h at ref. time"
+        ax.fill(c[..., 0], c[..., 1], color=color, alpha=0.6, zorder=3, label=label)
     ax.plot(ev["x"], ev["y"], "kx", ms=8, zorder=4)
-    ax.set_aspect("equal", adjustable="datalim")
+    # widen the shorter span to the axes' shape so equal aspect fills the frame
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    hx, hy = (max(xs) - min(xs)) / 2 + margin_m, (max(ys) - min(ys)) / 2 + margin_m
+    pos = ax.get_position()
+    r = (pos.height * fig.get_figheight()) / (pos.width * fig.get_figwidth())
+    hx, hy = max(hx, hy / r), max(hy, hx * r)
+    ax.set_xlim(cx - hx, cx + hx)
+    ax.set_ylim(cy - hy, cy + hy)
+    ax.set_aspect("equal", adjustable="box")
     ax.set_xlabel("x (m)")
     ax.set_ylabel("y (m)")
-    ax.legend(loc="best", fontsize=8)
+    ax.legend(loc="best", fontsize=8, title="dot = start of path; x = event position", title_fontsize=7)
 
     def f(v, unit):
         return "none" if v is None or (isinstance(v, float) and not np.isfinite(v)) else f"{v:.2f} {unit}"

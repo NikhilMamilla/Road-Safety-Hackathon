@@ -20,7 +20,7 @@ import pandas as pd
 from nearmiss import __version__
 from nearmiss.config import Config
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 SCHEMA_DIR = Path(__file__).resolve().parents[2] / "docs" / "schema"
 SITE_FILES = (
     "site",

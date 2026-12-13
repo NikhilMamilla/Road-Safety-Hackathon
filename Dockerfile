@@ -7,9 +7,9 @@ RUN useradd --create-home --uid 1000 app
 WORKDIR /app
 
 # dependency layer: only re-built when pyproject.toml changes (a stub package satisfies the editable install)
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md constraints.txt ./
 RUN mkdir -p src/nearmiss && echo '__version__ = "0"' > src/nearmiss/__init__.py \
-    && pip install -e ".[dev,io,plots]"
+    && pip install -c constraints.txt -e ".[dev,io,plots]"
 
 COPY src ./src
 COPY config ./config

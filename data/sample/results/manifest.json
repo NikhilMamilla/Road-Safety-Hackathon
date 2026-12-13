@@ -1,7 +1,7 @@
 {
- "schema_version": "1.0.0",
- "generated_at": "2026-12-11T12:09:31Z",
- "git_commit": "80cab4efe5bb48f46fc19ccf28a249d88a30f5af",
+ "schema_version": "1.1.0",
+ "generated_at": "2026-12-11T14:03:58Z",
+ "git_commit": "5af700f694aa7da2a7137e74104b2491602f84f0",
  "config_hash": "6fe50850b247546f",
  "package_version": "0.3.0",
  "sites": [
@@ -17,7 +17,8 @@
    "NDA_1_sample/sensitivity.json",
    "NDA_1_sample/reliability.json",
    "NDA_1_sample/quality.json",
-   "NDA_1_sample/interventions.json"
+   "NDA_1_sample/interventions.json",
+   "NDA_1_sample/counterfactual.json"
   ]
  },
  "data_licence": "CC BY 4.0",

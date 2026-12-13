@@ -42,7 +42,7 @@ def conflicts_page() -> dict:
         "description": "Filtered, paginated conflicts. Items follow conflicts.schema.json.",
         "type": "object",
         "properties": {
-            "schema_version": {"const": "1.0.0"},
+            "schema_version": {"enum": ["1.0.0", "1.1.0"]},  # echoes the cut document; 1.1.0 is additive
             "site": {"type": "string"},
             "n_total": {"type": "integer", "description": "conflicts matching the filters"},
             "offset": {"type": "integer"},

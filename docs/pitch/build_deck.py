@@ -113,7 +113,7 @@ def new_slide(prs, bg=IVORY):
 def page(prs, n, section, title, sources, notes):
     s = new_slide(prs)
     label(s, L, 0.28, 6, f"{n:02d} — {section}", CHARCOAL)
-    label(s, 13.333 - L - 5, 0.28, 5, "nearmiss / PLACEHOLDER team", GREY, PP_ALIGN.RIGHT)
+    label(s, 13.333 - L - 5, 0.28, 5, "nearmiss / Road Safety Hackathon 2027 / Theme 2", GREY, PP_ALIGN.RIGHT)
     line(s, L, 0.62, L + W, 0.62, CHARCOAL, 1)
     text(s, L, 0.84, W, 0.8, title, 34, BOLD)
     line(s, L, 6.82, L + W, 6.82)
@@ -205,24 +205,24 @@ def build() -> None:
         line(s, 7.5, y + 0.78, L + W, y + 0.78)
 
     # 3 comparison table
-    s = page(prs, 3, "Why now", "Crash records speak only after people are hurt", "docs/LIMITATIONS.md; competitor column is an unverified PLACEHOLDER",
-             "Only the first and third columns are statements about method. The enforcement-camera column is left as PLACEHOLDER until verified against a source. Do not improvise a comparison.")
-    cols = [(L + 2.4, "Crash-record analysis"), (L + 5.65, "Enforcement cameras"), (L + 8.9, "Near-miss screening (ours)")]
-    rect(s, L + 8.9, 1.95, W - 8.9, 0.6, fill=ORANGE)
+    s = page(prs, 3, "Why now", "Crash records speak only after people are hurt", "docs/LIMITATIONS.md",
+             "Two columns only: what crash-record analysis needs and says, and what near-miss screening needs and says. Enforcement cameras are left out because we have no verified source to compare against.")
+    cols = [(L + 2.4, "Crash-record analysis"), (L + 6.9, "Near-miss screening (ours)")]
+    rect(s, L + 6.9, 1.95, W - 6.9, 0.6, fill=ORANGE)
     for x, head in cols:
         text(s, x + 0.12, 2.12, 3.0, 0.3, head.upper(), 10, MONO, CHARCOAL)
     line(s, L, 2.55, L + W, 2.55, CHARCOAL, 1.25)
     table = [
-        ("What it needs", ["Crashes that have already happened", "PLACEHOLDER", "Paths of ordinary traffic"]),
-        ("What it tells you", ["Where harm occurred", "PLACEHOLDER", "Where conflicts concentrate"]),
-        ("How it sees riders", ["Through injury records", "PLACEHOLDER", "Two-wheeler events are the headline"]),
-        ("What it cannot say", ["Anything before the first crash", "PLACEHOLDER", "Whether a conflict predicts a crash"]),
+        ("What it needs", ["Crashes that have already happened", "Paths of ordinary traffic"]),
+        ("What it tells you", ["Where harm occurred", "Where conflicts concentrate"]),
+        ("How it sees riders", ["Through injury records", "Two-wheeler events are the headline"]),
+        ("What it cannot say", ["Anything before the first crash", "Whether a conflict predicts a crash"]),
     ]
     for i, (row, cells) in enumerate(table):
         y = 2.7 + i * 0.95
         text(s, L, y + 0.1, 2.2, 0.4, row, 14, BOLD)
         for (x, _), cell in zip(cols, cells, strict=True):
-            text(s, x + 0.12, y + 0.1, 2.95, 0.7, cell, 13, BODY, GREY if cell == "PLACEHOLDER" else CHARCOAL)
+            text(s, x + 0.12, y + 0.1, 4.2, 0.7, cell, 13, BODY, CHARCOAL)
         line(s, L, y + 0.85, L + W, y + 0.85)
 
     # 4 process flow
@@ -344,7 +344,7 @@ def build() -> None:
 
     # 9 timeline and measured costs
     s = page(prs, 9, "Feasibility", "A first pilot needs one recording and a laptop", "docs/METRICS.md; docs/DASHBOARD.md; docs/ARCHITECTURE.md",
-             f"Measured: conflict detection on DEL5 ({video} of video) took {runtime}, peak {memory}, on an 8-core laptop. This excludes extracting trajectories from video and the robustness suite. Camera deployment findings: PLACEHOLDER until docs/DEPLOYMENT_PATH.md is merged. No cost estimate yet.")
+             f"Measured: conflict detection on DEL5 ({video} of video) took {runtime}, peak {memory}, on an 8-core laptop. This excludes extracting trajectories from video and the robustness suite. No fixed-camera study or cost estimate exists yet.")
     for i, (v, d) in enumerate([(runtime, f"to detect conflicts in {video} of video"), (memory, "peak memory for that run"), (bundle, "of dashboard code; static files, no server")]):
         x = L + i * 4.15
         text(s, x, 1.9, 3.6, 0.7, v, 40, BOLD, ORANGE if i == 0 else CHARCOAL)
@@ -354,14 +354,14 @@ def build() -> None:
     line(s, L, 4.0, L + W, 4.0, CHARCOAL, 1.25)
     stages = [("Built", "Engine, schema contract, dashboard, robustness tests on open drone data."),
               ("Pilot (proposed)", "Record one site, extract paths, run, and inspect the top three cells with the road agency."),
-              ("Fixed cameras", "PLACEHOLDER: accuracy and cost from the video-to-trajectory study."),
+              ("Fixed cameras", "Not yet studied: video-to-trajectory accuracy and cost are not measured."),
               ("Check against crashes", "Compare ranks with police crash records. Not yet done.")]
     for i, (head, body) in enumerate(stages):
         x = L + i * 3.13
         rect(s, x, 3.92, 0.16, 0.16, fill=ORANGE if i == 0 else CHARCOAL)
         text(s, x, 4.3, 2.8, 0.35, head, 17, BOLD)
         text(s, x, 4.75, 2.7, 1.1, body, 13, BODY, GREY)
-    text(s, L, 6.15, 11.5, 0.4, "Intended users (proposed): road agencies and traffic-police safety cells. Cost estimate: PLACEHOLDER.", 12)
+    text(s, L, 6.15, 11.5, 0.4, "Intended users (proposed): road agencies and traffic-police safety cells. No cost estimate yet.", 12)
 
     # 10 closing: case letters and a charcoal band
     s = page(prs, 10, "Team and roadmap", "Three people, one next step each", "docs/TEAM_BRIEF.md",

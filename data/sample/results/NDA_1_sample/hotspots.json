@@ -1,5 +1,5 @@
 {
- "schema_version": "1.0.0",
+ "schema_version": "1.1.0",
  "site": "NDA_1_sample",
  "population": "events involving a two-wheeler (headline); all_* = every event",
  "cell_m": 5.0,
