@@ -35,15 +35,15 @@ Robustness: hotspot rankings are stable (Kendall tau 0.70-0.99 in 59 of 60 site 
 - Never fabricate numbers, accuracy, references, or user quotes. Any placeholder is marked PLACEHOLDER in the UI/deck and listed in your report.
 
 ## 6. THE TEAM AND WORKING RULES (every Claude Code session follows these)
-Team: Kumar (lead, engine, integration, merges to main), Sathwik (API and video-to-trajectory), Mukundh (dashboard, video script, pitch deck).
+Team: Nikhil (lead, engine, integration, merges to main), Sathwik (API and video-to-trajectory), Mukundh (dashboard, video script, pitch deck).
 - You act as the human developer you work for, in their voice. At the very start ask your human ONCE for their full name and GitHub email and run `git config user.name` / `user.email` for THIS repo only. Never mention Claude, AI, assistants or tools in commit messages, PR text, README, code comments or docs. NEVER add "Co-Authored-By", "Generated with" or session links. Commit messages are conventional commits in the developer's own voice.
 - Clone https://github.com/NikhilMamilla/Road-Safety-Hackathon first and read the docs listed above before writing code. Verify the repo state yourself (git log, tests, run the sample pipeline) and report anything that does not match this brief.
-- Work ONLY on your own branch (given in your task) and push only to that branch. NEVER push to main, never force-push, never rewrite shared history, never delete branches. Kumar merges.
-- Own only your folders. Do not edit src/nearmiss, docs/schema, docs/SCHEMA.md, results contract, CI or Docker unless your task says so. If you need a contract change, write it in docs/CHANGE_REQUESTS.md (what, why, exact proposed schema) and continue with a workaround; Kumar decides.
+- Work ONLY on your own branch (given in your task) and push only to that branch. NEVER push to main, never force-push, never rewrite shared history, never delete branches. Nikhil merges.
+- Own only your folders. Do not edit src/nearmiss, docs/schema, docs/SCHEMA.md, results contract, CI or Docker unless your task says so. If you need a contract change, write it in docs/CHANGE_REQUESTS.md (what, why, exact proposed schema) and continue with a workaround; Nikhil decides.
 - Commit small and often; push your branch after each finished milestone (at least daily). Every new function gets tests; run tests and linters before every push; keep CI green.
 - Secrets in environment variables only; commit .env.example; never commit raw data or large results (data/raw, results/ stay out of git). Keep dependencies few and record licences of everything you add in docs/THIRD_PARTY.md (name, version, licence, use).
 - Think like an expert in your field: before building, spend time on the design, challenge this brief, look for better options, and include a SUGGESTIONS section in your reports. If something is ambiguous and the answer changes your work a lot, ask your human; otherwise decide, document the decision in docs/DECISIONS.md in your area, and move on.
 - Report format at each milestone: what you built (files), commands you ran and real outputs, tests, limitations/failures, decisions, questions, next steps.
 
 ## 7. Schedule (today is 11-12 Dec 2026)
-12-16 Dec build your task; 16 Dec first integration (Kumar merges branches); 17 Dec integration fixes and README; 18 Dec FREEZE (no new features); 19 Dec demo video, deck and final checks; 20 Dec submit (buffer for failures). Deadline is 20 Dec 2026; submit on 19 Dec if possible.
+12-16 Dec build your task; 16 Dec first integration (Nikhil merges branches); 17 Dec integration fixes and README; 18 Dec FREEZE (no new features); 19 Dec demo video, deck and final checks; 20 Dec submit (buffer for failures). Deadline is 20 Dec 2026; submit on 19 Dec if possible.

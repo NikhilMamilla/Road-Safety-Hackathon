@@ -38,7 +38,7 @@ Status key: **done** · **partial** · **todo** · **?** (unclear on the officia
 | Data or components | done | "Get data", "Data credit", docs/DATA.md. |
 | Results (tests, conditions, numbers, where it fails) | done | "Results on the six sites", "Test", "Honest limits". |
 | Demo and pitch links | partial | Deck and demo script are linked. The hosted dashboard link and the video link are PLACEHOLDER. |
-| Team (who built what) | done | Kumar: engine. Sathwik: API, video-to-trajectory. Mukundh: dashboard, video, deck. |
+| Team (who built what) | done | Nikhil: engine. Sathwik: API, video-to-trajectory. Mukundh: dashboard, video, deck. |
 
 ## 4. Demo video
 

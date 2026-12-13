@@ -182,7 +182,7 @@ def build() -> None:
     line(s, 7.2, 3.9, 7.2, 5.5, DARKRULE)
     text(s, 7.6, 3.9, 5.1, 1.5, "We rank where two-wheeler conflicts concentrate, before a crash is recorded, and show how far that ranking can be trusted.", 17, BODY, IVORY)
     line(s, L, 6.0, L + W, 6.0, DARKRULE)
-    for i, (name, role) in enumerate([("Kumar", "Engine and integration"), ("Sathwik", "API, video-to-trajectory"), ("Mukundh", "Dashboard, video, deck")]):
+    for i, (name, role) in enumerate([("Nikhil Mamilla", "Owner, team lead, engine"), ("Sathwik", "API, video-to-trajectory"), ("Mukundh", "Dashboard, video, deck")]):
         x = L + i * 4.1
         text(s, x, 6.2, 3.8, 0.3, name, 14, BOLD, IVORY)
         text(s, x, 6.55, 3.8, 0.3, role, 12, BODY, ONDARK)
@@ -366,7 +366,7 @@ def build() -> None:
     # 10 closing: case letters and a charcoal band
     s = page(prs, 10, "Team and roadmap", "Three people, one next step each", "docs/TEAM_BRIEF.md",
              "Close on the line in the band.")
-    people = [("A", "Kumar", "Engine and integration", "Next: hand-label events to measure precision."), ("B", "Sathwik", "API, video-to-trajectory", "Next: test extraction from drone video."),
+    people = [("A", "Nikhil Mamilla", "Owner, team lead, engine", "Next: hand-label events to measure precision."), ("B", "Sathwik", "API, video-to-trajectory", "Next: test extraction from drone video."),
               ("C", "Mukundh", "Dashboard, video, deck", "Next: pilot view for a road agency.")]
     for i, (letter, name, role, nxt) in enumerate(people):
         x = L + i * 4.15

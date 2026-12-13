@@ -256,6 +256,6 @@ reaction, so the cell figures alone overstate any benefit. No crash-reduction cl
 
 ## Team
 
-- **Kumar**: lead, engine and integration.
-- **Sathwik**: API and video-to-trajectory.
-- **Mukundh**: dashboard, demo video and pitch deck.
+- **Nikhil Mamilla**: owner and team lead; engine and integration.
+- **Sathwik** (full name: PLACEHOLDER): API and video-to-trajectory.
+- **Mukundh** (full name: PLACEHOLDER): dashboard, demo video and pitch deck.

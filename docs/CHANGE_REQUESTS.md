@@ -16,7 +16,7 @@ manifest name the same commit.
 
 ## From the video pipeline and API (Sathwik, branch feat/api-video)
 
-Things my work needs in files I do not own. Each has what, why and the exact proposal. Kumar decides; I
+Things my work needs in files I do not own. Each has what, why and the exact proposal. Nikhil decides; I
 have a workaround in place for each, so nothing is blocked.
 
 ### CR-1 CI: run the API and video tests (done)
