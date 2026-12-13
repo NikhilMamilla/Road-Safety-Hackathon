@@ -4,23 +4,9 @@
 
 None of these change the schema. They are about what the release contains.
 
-### 1. Include a counterfactual run in the results release
+Dashboard requests 1 (a counterfactual run in the release) and 2 (the release commit id) were met by `results-v2`.
 
-- **What:** run `python -m nearmiss.counterfactual` for at least one site and add
-  `results/<site>/counterfactual.json` to the next release zip.
-- **Why:** neither the release nor the sample has one, so the Counterfactual page can only show an
-  empty state. The page already renders the file if it exists.
-- **Schema:** unchanged (`docs/schema/counterfactual.schema.json`).
-- **Needs a decision:** which site, zone and speed cap. The dashboard does not choose them.
-
-### 2. Align the release commit id
-
-- **What:** the release notes say the results were produced at commit `4485c5c`;
-  `results/manifest.json` inside the zip says `d3debd6`.
-- **Why:** judges may check reproducibility. Either note or regenerate.
-- **Schema:** unchanged.
-
-### 3. Optional: replay-ready fields
+### 1. Optional: replay-ready fields
 
 - **What:** per-event heading and 10 Hz positions for the top events.
 - **Why:** replay uses 2 Hz `tracks.json`, so heading and the live values are browser estimates.
@@ -32,7 +18,7 @@ None of these change the schema. They are about what the release contains.
 Things my work needs in files I do not own. Each has what, why and the exact proposal. Kumar decides; I
 have a workaround in place for each, so nothing is blocked.
 
-### CR-1 CI: run the API and video tests
+### CR-1 CI: run the API and video tests (done)
 **What.** CI installs only `.[dev,io,plots]`, so `tests/apitests` and the OpenCV-based video tests skip.
 **Why.** They should run on every pull request; the pure-numpy video tests already run.
 **Proposal** (`.github/workflows/ci.yml`, after the existing install step):
@@ -41,7 +27,7 @@ have a workaround in place for each, so nothing is blocked.
 ```
 No GPU or PyTorch is needed: tests that need PyTorch skip when it is absent.
 
-### CR-2 pyproject: optional extras for the API and the video pipeline
+### CR-2 pyproject: optional extras for the API and the video pipeline (done)
 **What.** Add two extras so `pip install -e ".[api]"` / `".[video]"` work.
 **Why.** Today the dependencies are listed in `api/requirements.txt` and in docs/VIDEO_PIPELINE.md.
 **Proposal** (`[project.optional-dependencies]`):

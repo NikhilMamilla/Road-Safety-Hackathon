@@ -34,6 +34,7 @@ are in `pyproject.toml`. Versions are the ones the measurements were made with.
 | uvicorn | 0.56.0 | BSD-3-Clause | ASGI server for `api/` |
 | python-multipart | 0.0.34 | Apache-2.0 | file uploads in `api/` |
 | httpx | 0.29.0 | BSD-3-Clause | API test client and `api/loadtest.py` |
+| email-validator | 2.x | Unlicense (public domain) | pulled in by the API stack; the API tests skip without it |
 
 ### Data
 
