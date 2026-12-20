@@ -2,69 +2,93 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 import { label } from '../format'
 import { DATA_CREDIT, THRESHOLDS as T } from '../morth'
+import { TEAM, TEAM_NAME } from '../team'
 import type { Index } from '../types'
-import { Fig } from '../ui'
 
 const STEPS = [
-  ['Trajectories', 'from drone video'],
-  ['Clean', '0.1 s grid, flags'],
-  ['Measure', 'TTC, PET, DRAC'],
-  ['Events', 'severity and type'],
-  ['Rank', 'cells, road, sites'],
-  ['Stress-test', 'assumptions, data'],
+  ['Trajectories', 'Positions of every road user, taken from drone video.'],
+  ['Clean', 'Resampled to a 0.1 s grid. Doubtful tracks are flagged.'],
+  ['Measure', 'TTC, PET and DRAC for every close pair.'],
+  ['Events', 'Each pair becomes a serious, moderate or minor event, with a type.'],
+  ['Rank', 'Events are summed over cells, along the road and per site.'],
+  ['Stress-test', 'Assumptions and data are changed to see what survives.'],
 ]
 
-const METRICS: [string, string][] = [
-  ['Time to collision (TTC)', `Time until the two footprints would touch if both kept their velocity. Serious below ${T.ttcSeriousS} s, moderate below ${T.ttcModerateS} s.`],
-  ['Post-encroachment time (PET)', `Time between one road user leaving a spot and the other arriving. Serious below ${T.petSeriousS} s, moderate below ${T.petModerateS} s.`],
-  ['DRAC', `Deceleration needed to avoid contact. Flags an event from ${T.dracMs2} m/s².`],
-  ['Lateral clearance', `Side gap between a two-wheeler and the vehicle it passes. Close pass below ${T.closePassM} m.`],
+const METRICS: [name: string, what: string, serious: string, moderate: string][] = [
+  ['Time to collision', 'Time until the two footprints would touch if both kept their velocity.', `below ${T.ttcSeriousS} s`, `below ${T.ttcModerateS} s`],
+  ['Post-encroachment time', 'Time between one road user leaving a spot and the other arriving.', `below ${T.petSeriousS} s`, `below ${T.petModerateS} s`],
+  ['DRAC', 'Deceleration one road user needs to avoid contact.', `from ${T.dracMs2} m/s²`, ''],
+  ['Lateral clearance', 'Side gap between a two-wheeler and the vehicle it passes.', `close pass below ${T.closePassM} m`, ''],
 ]
 
-const LIMITS = [
-  'Not validated against crashes. Every measure is a surrogate.',
-  'Vehicle boxes are class defaults, not measurements. Absolute counts are very sensitive to them; in packed queues the boxes overlap and count as serious.',
-  'One short recording per site, time of day unknown. Some recordings may not be independent of each other.',
-  'Midblock sections in Delhi/NCR only: no junctions, signals or rural roads.',
-  'Very few pedestrians and cyclists.',
-  'TTC assumes constant velocity: it ignores braking and swerving.',
-  'Thresholds and weights are literature-style or analyst choices, not calibrated to Indian traffic.',
-  'Tracking errors (ID switches, short tracks, stationary vehicles) create false conflicts. They are flagged, not removed.',
-  '“Per 1,000 two-wheelers” is a crude exposure measure and is not a probability.',
-  'No human labels yet, so detection precision is unmeasured.',
+const LEAD = 'Not validated against crashes. Every measure here is a surrogate.'
+const LIMITS: [group: string, items: string[]][] = [
+  ['What the data cannot tell you', [
+    'One short recording per site, time of day unknown. Some recordings may not be independent of each other.',
+    'Midblock sections in Delhi/NCR only: no junctions, signals or rural roads.',
+    'Very few pedestrians and cyclists.',
+    'Tracking errors (ID switches, short tracks, stationary vehicles) create false conflicts. They are flagged, not removed.',
+    'No human labels yet, so detection precision is unmeasured.',
+  ]],
+  ['What the method assumes', [
+    'Vehicle boxes are class defaults, not measurements. Absolute counts are very sensitive to them; in packed queues the boxes overlap and count as serious.',
+    'TTC assumes constant velocity: it ignores braking and swerving.',
+    'Thresholds and weights are literature-style or analyst choices, not calibrated to Indian traffic.',
+    '“Per 1,000 two-wheelers” is a crude exposure measure and is not a probability.',
+  ]],
 ]
 
 export default function Method({ index }: { index: Index }) {
   const { hash } = useLocation()
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.() }, [hash])
+  const m = index.manifest
   return (
     <>
       <section>
-        <h1>Method and limitations</h1>
-        <Fig label="FIG. 09 / Pipeline">
-          <div className="scroll" tabIndex={0} role="region" aria-label="Pipeline diagram">
-            <svg viewBox="0 0 980 90" style={{ minWidth: 760 }} role="img" aria-label={`Pipeline: ${STEPS.map((s) => s[0]).join(', then ')}`}>
-              {STEPS.map(([h, s], i) => (
-                <g key={h}>
-                  <rect x={i * 167 + 1} y={14} width={143} height={62} fill="none" stroke={i === 5 ? 'var(--accent)' : 'var(--rule-strong)'} strokeWidth={i === 5 ? 2 : 1} />
-                  <text className="strong" x={i * 167 + 9} y={38}>{h}</text>
-                  <text x={i * 167 + 9} y={58}>{s}</text>
-                  {i < 5 && <path d={`M${i * 167 + 147} 45h18m-5 -4l5 4l-5 4`} fill="none" stroke="var(--text)" />}
-                </g>
-              ))}
-            </svg>
-          </div>
-        </Fig>
+        <h1>How the ranking is made, and where it stops</h1>
+        <p className="lede">Six steps turn drone trajectories into a ranked list of places to check. The last step tries to break the result.</p>
+        <ol className="steps" aria-label="Pipeline">
+          {STEPS.map(([h, s], i) => (
+            <li key={h} className={i === STEPS.length - 1 ? 'last' : undefined}>
+              <span className="n">{i + 1}</span>
+              <h3>{h}</h3>
+              <p>{s}</p>
+            </li>
+          ))}
+        </ol>
       </section>
-      <section>
-        <h2>Measures</h2>
-        <p className="small">These are established surrogate safety measures from earlier traffic-safety research, not new ones. Thresholds: {T.source}.</p>
-        <div className="scroll"><table><tbody>{METRICS.map(([n, d]) => <tr key={n}><td><strong>{n}</strong></td><td>{d}</td></tr>)}</tbody></table></div>
+
+      <section className="grid g39">
+        <div>
+          <h2>Four established measures</h2>
+          <p className="small">They come from earlier traffic-safety research; none is new. Thresholds are analyst choices, listed in {T.source}.</p>
+        </div>
+        <dl className="defs">
+          {METRICS.map(([name, what, serious, moderate]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>
+                <p>{what}</p>
+                <p className="mono dim">{moderate ? <>Serious {serious} · moderate {moderate}</> : <>Flagged {serious}</>}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
+
       <section id="limitations">
         <h2>Limitations</h2>
-        <ol>{LIMITS.map((l) => <li key={l} style={{ maxWidth: '72ch' }}>{l}</li>)}</ol>
+        <p className="lede strong-lede">{LEAD}</p>
+        <div className="grid g2 limits">
+          {LIMITS.map(([group, items]) => (
+            <div key={group}>
+              <h3>{group}</h3>
+              <ul>{items.map((l) => <li key={l}>{l}</li>)}</ul>
+            </div>
+          ))}
+        </div>
       </section>
+
       {index.gallery.length > 0 && (
         <section>
           <h2>Where the detector is likely wrong</h2>
@@ -82,12 +106,22 @@ export default function Method({ index }: { index: Index }) {
           </div>
         </section>
       )}
-      <section>
-        <h2>Data, licences and team</h2>
-        <p>{DATA_CREDIT} Sample drone videos: Zenodo record 20276268, CC BY 4.0.</p>
-        <p>Code: MIT. Fonts: Inter, Inter Tight, JetBrains Mono, Instrument Serif (SIL Open Font License).</p>
-        <p className="tab small">Results generated {index.manifest.generated_at}, engine commit {index.manifest.git_commit.slice(0, 7)}, config {index.manifest.config_hash}.</p>
-        <p>Team: Nikhil Mamilla (owner and team lead, engine and integration) · Sesha Sai Sathwik Poduri (API, video-to-trajectory) · Mukundh Dubasi (dashboard, deck, demo script) · Yagna Sri Hasa Telu (demo video, submission).</p>
+
+      <section className="grid g39">
+        <div>
+          <h2>Team and data</h2>
+          <p className="small">{TEAM_NAME}</p>
+        </div>
+        <div className="stack">
+          <ul className="people">
+            {TEAM.map(([name, role]) => <li key={name}><strong>{name}</strong><span>{role}</span></li>)}
+          </ul>
+          <dl className="facts">
+            <div><dt>Data</dt><dd>{DATA_CREDIT} Sample drone videos: Zenodo record 20276268, CC BY 4.0.</dd></div>
+            <div><dt>Licences</dt><dd>Code: MIT. Fonts: Inter, Inter Tight, JetBrains Mono, Instrument Serif (SIL Open Font License).</dd></div>
+            <div><dt>This build</dt><dd className="tab">Results generated {m.generated_at}, engine commit {m.git_commit.slice(0, 7)}, config {m.config_hash}.</dd></div>
+          </dl>
+        </div>
       </section>
     </>
   )

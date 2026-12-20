@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useData } from './data'
 import { DATA_CREDIT } from './morth'
+import { TEAM, TEAM_NAME } from './team'
 import Overview from './pages/Overview'
 import type { Index } from './types'
 import { Status } from './ui'
@@ -71,6 +72,10 @@ export default function App() {
               <h2>Pages</h2>
               <ul>{NAV.map(([to, name]) => <li key={to}><Link to={to}>{name}</Link></li>)}</ul>
             </nav>
+            <div className="team">
+              <h2>{TEAM_NAME}</h2>
+              <ul>{TEAM.map(([name, role]) => <li key={name}><strong>{name}</strong><span>{role}</span></li>)}</ul>
+            </div>
             <div>
               <h2>Read this first</h2>
               <p><Link to="/method#limitations">Limitations</Link>. Not validated against crashes. Risk figures are a relative screening index, not a probability.</p>
