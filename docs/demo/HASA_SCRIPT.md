@@ -1,24 +1,23 @@
 # Recording script for the demo video (Hasa)
 
-Final script for the 2-minute video. Theme: **Safer two-wheeler riders (theme 2)**. Structure: **0:00-0:20 problem, 0:20-1:30 solution working live, 1:30-2:00 impact and next steps**. The beats below add up to 230 words, which is a calm pace with short pauses (the average is about 115 words a minute, and no beat is faster than about 130). It was written from [SCRIPT.md](SCRIPT.md) and [SHOTLIST.md](SHOTLIST.md).
+Final script for the 2-minute video. Theme: **Safer two-wheeler riders (theme 2)**. Structure: **0:00-0:20 problem, 0:20-1:30 solution working, 1:30-2:00 impact and next steps**. You explain the **slide deck** and then show the **live dashboard** at https://nearmiss-dashboard.vercel.app. The deck is `docs/pitch/deck.pptx`. The beats add up to 232 words: about 116 words a minute on average, and no beat is faster than about 133.
 
-Live dashboard: https://nearmiss-dashboard.vercel.app
+Live dashboard (shown in the video): https://nearmiss-dashboard.vercel.app
 
 ## Rules for what you say
 
-- Say only what is written here. Every number comes from the repository's results files or the README: six sites, 59 of 60, almost three times (0.42x to 2.96x), the top three places, 46.2% (MoRTH, Road Accidents in India 2024).
+- Say only what is written here. Every number is on a slide or on the live dashboard: 46.2% (MoRTH, Road Accidents in India 2024), six recordings, 59 of 60, almost three times (0.42x to 2.96x), 72 seconds.
 - Never say: "predicts crashes", "reduces accidents", "accurate to", or any event count as a headline.
-- The honest limits are in the last part. Do not drop them.
+- The honest limits are in beats 9 and 11. Do not drop them.
 
-## Before you record (setup checklist)
+## Set up once (15 minutes, then record in one go)
 
-- [ ] Open https://nearmiss-dashboard.vercel.app/ in Chrome or Edge. The badge in the header must read **SIX-SITE RESULTS**, not SAMPLE.
-- [ ] Set the screen to 1920x1080 (Settings > Display). Browser full screen (F11), zoom 125%, light theme.
-- [ ] Close every other tab and program. Turn on Focus assist. No bookmarks bar, no personal names or email on screen.
-- [ ] Visit each page once before recording (Overview, Sites, DEL3, Robustness, Interventions, Method), so no "Loading data" shows on camera.
-- [ ] Terminal: font size 20 or larger, short prompt, run `cls`. You need the repository cloned and set up once (`README.md`, Quick start, about 10 minutes). If you cannot, see the fallback under beat 3.
-- [ ] Record the screen with OBS (display capture, 1080p, 30 fps) or the Windows Game Bar (Win + Alt + R). Record your voice in a quiet room, either at the same time or afterwards over the screen recording.
-- [ ] Each page gets a 2-second pause at the start and the end, so it can be cut cleanly.
+- [ ] Open `docs/pitch/deck.pptx` in PowerPoint. Check that all 10 slides look right. Start the slideshow with **F5** and stop at slide 1.
+- [ ] In Chrome (second window), open https://nearmiss-dashboard.vercel.app/ and click through **Sites, DEL3, Robustness, Interventions** once, so no "Loading data" shows on camera. The badge must read **SIX-SITE RESULTS**. Leave the tab on the Overview page, light theme, zoom 125%.
+- [ ] Screen 1920x1080. Close every other program and tab. Turn on Focus assist. No bookmarks bar, no personal names or email on screen.
+- [ ] Practise the Alt+Tab between PowerPoint and Chrome twice. In the video it happens at 0:38, 1:17, 1:30 and 1:40.
+- [ ] Record the screen with OBS (display capture, 1080p, 30 fps) or the Windows Game Bar (Win + Alt + R). Record your voice in a quiet room, at the same time.
+- [ ] Do one complete practice run with a timer. Then record. Two or three takes is normal.
 
 ## The script
 
@@ -26,39 +25,38 @@ Times are when each part starts and ends in the finished video. Speak the words 
 
 | Time | Part | Words to speak | On screen | Words | Seconds |
 |---|---|---|---|---|---|
-| 0:00-0:08 | PROBLEM | "Our theme is safer two-wheeler riders. Forty-six percent of road deaths in India are riders." | Overview page (`/`), top of the page: the headline and the 46.2% figure. Do not scroll. | 15 | 8 |
-| 0:08-0:20 | PROBLEM | "Crash records show where people already died. We look earlier, for near misses, so an agency knows where to look first." | Same page. Scroll down slowly once, so the ranking strip comes into view. | 21 | 12 |
-| 0:20-0:31 | SOLUTION | "Our tool starts from vehicle paths taken from drone video. This one command runs it on a sample from our repository." | Terminal, large font, repository folder open. Type the command and press Enter at 0:22. Leave the "done" line on screen.<br>Command: `python -m nearmiss.pipeline --sample --out results/sample` | 21 | 11 |
-| 0:31-0:42 | SOLUTION | "It measures how close road users come: time to collision, time between crossings, braking needed, and side clearance. These are standard measures." | Method page (`https://nearmiss-dashboard.vercel.app/method`). Show the pipeline diagram, then scroll to the table of measures. | 22 | 11 |
-| 0:42-0:54 | SOLUTION | "Here are six recordings from Delhi and the surrounding region. Two sites stand apart. The other four are tied, and we show them as tied." | Overview page (`https://nearmiss-dashboard.vercel.app/`), scroll to the site ranking figure. Move the cursor along the bracket marked TIED. | 25 | 12 |
-| 0:54-1:03 | SOLUTION | "Open one site. The map shows where conflicts concentrate. We trust the top three places, not an exact order." | Click **Sites**, then **DEL3** (`https://nearmiss-dashboard.vercel.app/sites/DEL3`). Scroll to the hotspot map (FIG. 03). | 19 | 9 |
-| 1:03-1:12 | SOLUTION | "Pick a conflict and replay it. Two riders, side by side. Time to collision: half a second." | Same page, scroll to the replay (FIG. 06). Click **Play** (speed 0.5x), then **Closest moment**. | 17 | 9 |
-| 1:12-1:24 | SOLUTION | "We changed box size, smoothing, noise and thresholds. The ranking held in fifty-nine of sixty tests. The raw counts moved by almost three times." | Click **Robustness** (`https://nearmiss-dashboard.vercel.app/robustness`). Show 59 / 60 and the matrix. Scroll a little to show the one cross. | 24 | 12 |
-| 1:24-1:30 | SOLUTION | "So we trust the ranking. We do not trust the counts." | Stay on Robustness. | 11 | 6 |
-| 1:30-1:41 | IMPACT | "An agency can use this to choose which place to inspect first. The suggested fixes are recommendations, not proven." | Click **Interventions** (`https://nearmiss-dashboard.vercel.app/interventions`). Stay on the DEL3 rules and the line "recommendation, not model-proven". | 19 | 11 |
-| 1:41-1:51 | IMPACT | "The limits: midblock sites only, vehicles from drone data, and the score is not a probability. No crash-reduction claim." | Click **Method**, scroll to the limits list (`https://nearmiss-dashboard.vercel.app/method#limitations`). | 19 | 10 |
-| 1:51-2:00 | IMPACT | "Next, a pilot at one real site. Rank the places, test the ranking, then go and look." | Back to the Overview headline (`https://nearmiss-dashboard.vercel.app/`). Hold still. Fade out. Add the end card (below) for the last 2 seconds. | 17 | 9 |
+| 0:00-0:07 | PROBLEM | "We are Team Abhyudaya. Our theme is safer two-wheeler riders. This is nearmiss." | **PowerPoint, slide 1** (title). Slideshow mode (F5). Hold still. | 13 | 7 |
+| 0:07-0:20 | PROBLEM | "Forty-six percent of road deaths in India are riders. Crash records speak only after people are hurt. We look earlier, at near misses." | Press → to **slide 2** (46.2%) at 0:07. Press → to **slide 3** (Why now) at 0:13. | 23 | 13 |
+| 0:20-0:30 | SOLUTION | "Our tool takes vehicle paths from drone video, measures every close encounter, then ranks places and tests that ranking." | → **slide 4** (Solution). Point at the three steps: Watch, Measure, Rank then test. | 19 | 10 |
+| 0:30-0:38 | SOLUTION | "The measures are standard. What we add is breaking the ranking before anyone believes it." | → **slide 7** (What we add). Skip slides 5 and 6 (press → three times quickly, or click slide 7 in the left panel). | 15 | 8 |
+| 0:38-0:47 | SOLUTION | "Now the live dashboard, open to anyone at this link. Six recordings: two sites stand apart, and four are tied." | Alt+Tab to Chrome, tab already open on `https://nearmiss-dashboard.vercel.app/`. The address bar must be visible. Scroll slowly to the site ranking figure and move the cursor along the TIED bracket. | 20 | 9 |
+| 0:47-0:56 | SOLUTION | "Open one site. The map shows where conflicts concentrate. We trust the top three places, not an exact order." | Click **Sites**, then **DEL3** (`https://nearmiss-dashboard.vercel.app/sites/DEL3`). Scroll to the hotspot map (FIG. 03). | 19 | 9 |
+| 0:56-1:05 | SOLUTION | "Pick a conflict and replay it. Two riders, side by side. Time to collision: half a second." | Same page, scroll to the replay (FIG. 06). Click **Play**, then **Closest moment**. | 17 | 9 |
+| 1:05-1:17 | SOLUTION | "We changed box size, smoothing, noise and thresholds. The ranking held in fifty-nine of sixty tests. The raw counts moved by almost three times." | Click **Robustness** (`https://nearmiss-dashboard.vercel.app/robustness`). Show 59 / 60 and the matrix. Scroll a little to show the one cross. | 24 | 12 |
+| 1:17-1:30 | SOLUTION | "So we trust the ranking, not the counts. Our limits: it is not validated against crashes, and the score is not a probability." | Alt+Tab to PowerPoint, **slide 8** (Evidence). Point at the 59/60 figure, then the "Not validated against crashes" list. | 23 | 13 |
+| 1:30-1:40 | IMPACT | "An agency can use this to choose which place to inspect first. The suggested fixes are recommendations, not proven." | Alt+Tab to Chrome. Click **Interventions** (`https://nearmiss-dashboard.vercel.app/interventions`). Stay on the DEL3 rules and the line "recommendation, not model-proven". | 19 | 10 |
+| 1:40-1:51 | IMPACT | "A pilot needs one recording and a laptop. Our run took seventy-two seconds for over an hour of video. So far, midblock sites only." | Alt+Tab to PowerPoint, **slide 9** (Feasibility). Point at 72 s, then at the "Not yet" boxes. | 24 | 11 |
+| 1:51-2:00 | IMPACT | "Four people, one next step each. Rank the places, test the ranking, then go and look." | → **slide 10** (Team and roadmap). Hold still. Fade out. Add the end card for the last 2 seconds. | 16 | 9 |
 
-Total: 230 words in 120 seconds, about 115 words a minute on average. The fastest beat is 127 words a minute, so speak calmly and pause between beats.
+Total: 232 words in 120 seconds. Pause for a breath between beats. If you finish a beat early, wait for the next time mark instead of speeding up.
 
-Fallback for beat 3 (0:20-0:31) if the terminal is not ready: open https://github.com/NikhilMamilla/Road-Safety-Hackathon, scroll to the Quick start in the README, then open the folder `data/sample/results`. Say the same words, but replace "This one command runs it" with "This is how it runs".
+End card (last 2 seconds, plain text on a dark background): `Live dashboard: https://nearmiss-dashboard.vercel.app  |  Code: github.com/NikhilMamilla/Road-Safety-Hackathon  |  Data: Ali, Rao, Bhaskar, Chatterjee, Zenodo, CC BY 4.0`
 
-End card (last 2 seconds, plain text on a dark background): `Data: Ali, Rao, Bhaskar, Chatterjee, Zenodo, CC BY 4.0  |  github.com/NikhilMamilla/Road-Safety-Hackathon`
-
-## Three backup lines (if you make a mistake)
+## If something goes wrong
 
 Do not stop the recording. Pause for two seconds, then say one of these and repeat the sentence you got wrong from its first word. The mistake is cut out afterwards.
 
 1. "Let me say that again."
-2. "One moment, the page is loading." Use it when a page is slow; cut it out if it is not needed. While it loads, say: "The ranking is shown with its uncertainty, not as one exact order."
-3. If you are running long: skip the sentence "Pick a conflict and replay it." in beat 7 and go straight to the replay. If you are still long, end with only: "Rank the places, test the ranking, then go and look."
+2. "One moment, the page is loading." Use it when a page is slow; cut it out afterwards. While it loads, you can say: "The ranking is shown with its uncertainty, not as one exact order."
+3. If you are running long: skip "Pick a conflict and replay it." in beat 7 and go straight to the replay. If you are still long, cut the second sentence of beat 4 and say only "The measures are standard."
+4. If the live site does not open: say the same words over slides 5 and 8 of the deck, which show the same replay, map and ranking, and tell Nikhil.
 
 ## After recording
 
 1. Cut the mistakes and join the beats. Add the end card.
 2. Check the length in the file properties: **2:00 or shorter**. Do not judge it by feel.
 3. Watch it once with the sound off (is it clear?) and once with only the sound.
-4. Check that the header badge says SIX-SITE RESULTS in every dashboard shot, and that no private tab, name or email is visible.
+4. Check that the dashboard badge says SIX-SITE RESULTS in every browser shot, that the address bar shows the real link, and that no private tab, name or email is visible.
 
 ## Upload
 
