@@ -250,19 +250,12 @@ def build() -> None:
              "Screens from the running dashboard, site DEL3. The replayed event: two two-wheelers side by side, TTC 0.50 s, at 7:26 of the recording (results/DEL3/conflicts.json). Vehicle boxes are class defaults.")
     label(s, L, 1.8, 3.8, "FIG. A — Replay of one conflict")
     line(s, L, 2.08, L + 3.8, 2.08, CHARCOAL, 1.25)
-    pic = s.shapes.add_picture(str(HERE / "shot_replay.png"), Inches(L), Inches(2.2), width=Inches(3.8))
-    iw, ih = pic.image.size
-    keep_w, keep_h = 0.405, 0.72  # left column of the screenshot: canvas, controls and engine values
-    pic.crop_right, pic.crop_bottom = 1 - keep_w, 1 - keep_h
-    full = 4.35
-    pic.height, pic.width = Inches(full), Emu(int(Inches(full) * (iw * keep_w) / (ih * keep_h)))
+    # shot_replay.png is already cropped to the canvas, controls and engine values
+    pic = s.shapes.add_picture(str(HERE / "shot_replay.png"), Inches(L), Inches(2.2), height=Inches(4.35))
     line(s, 4.7, 1.8, 4.7, 6.55)
     label(s, 5.0, 1.8, 6, "FIG. B — Where conflicts concentrate, DEL3")
     line(s, 5.0, 2.08, L + W, 2.08, CHARCOAL, 1.25)
     hp = s.shapes.add_picture(str(HERE / "shot_hotspots.png"), Inches(5.0), Inches(2.2), width=Inches(L + W - 5.0))
-    hw, hh = hp.image.size
-    hp.crop_top, hp.crop_bottom = 56 / hh, 1 - 480 / hh
-    hp.height = Emu(int(hp.width * (480 - 56) / hw))
     ruled(s, 5.0, 4.3, L + W - 5.0, [("Top three cells are labelled", "Read the top three, not an exact order."),
                                      ("Engine values sit beside browser estimates", "The two are never mixed."),
                                      ("A “?” marks box-dependent numbers", "It links to the limitations.")], 0.76, 12, 14)
