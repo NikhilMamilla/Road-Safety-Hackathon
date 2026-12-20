@@ -61,9 +61,26 @@ export default function App() {
         )}
       </main>
       <footer>
-        <div className="wrap small">
-          <p><Link to="/method#limitations">Limitations</Link> · Not validated against crashes. Risk figures are a relative screening index.</p>
-          <p>{DATA_CREDIT}</p>
+        <div className="wrap">
+          <div className="cols">
+            <div>
+              <p className="brandline">nearmiss</p>
+              <p className="small">Finds where two-wheeler conflicts concentrate, from trajectory data, before a crash is recorded.</p>
+            </div>
+            <nav aria-label="Pages">
+              <h2>Pages</h2>
+              <ul>{NAV.map(([to, name]) => <li key={to}><Link to={to}>{name}</Link></li>)}</ul>
+            </nav>
+            <div>
+              <h2>Read this first</h2>
+              <p><Link to="/method#limitations">Limitations</Link>. Not validated against crashes. Risk figures are a relative screening index, not a probability.</p>
+              <p className="small">{DATA_CREDIT}</p>
+            </div>
+          </div>
+          <div className="base small">
+            <p>Road Safety Hackathon 2027, Theme 2: safer two-wheeler riders</p>
+            <p><a href="https://github.com/NikhilMamilla/Road-Safety-Hackathon" rel="noreferrer">Source code on GitHub</a></p>
+          </div>
         </div>
       </footer>
     </>

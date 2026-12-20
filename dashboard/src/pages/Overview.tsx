@@ -39,7 +39,8 @@ export default function Overview({ index }: { index: Index }) {
         </Fig>
       </section>
 
-      <section className="grid g3">
+      <section>
+        <div className="grid g3">
         <div>
           <p className="label">Robustness</p>
           {r.total ? (
@@ -61,8 +62,9 @@ export default function Overview({ index }: { index: Index }) {
           {r.total ? <Stat small value={`${r.countMin.toFixed(2)}× – ${r.countMax.toFixed(2)}×`} caption="range of serious-event counts across the same tests, against baseline. Counts are not stable, so we do not headline them." /> : <p>Counts depend on default box sizes.</p>}
           <p><Link to="/method#limitations">All limitations</Link>. Nothing is validated against crashes.</p>
         </div>
+        </div>
+        <p className="small fine">{int(index.sites.reduce((n, s) => n + s.n_two_wheelers, 0))} two-wheeler tracks in {index.sites.length} recording{index.sites.length > 1 ? 's' : ''}. {index.definition}</p>
       </section>
-      <p className="small">{int(index.sites.reduce((n, s) => n + s.n_two_wheelers, 0))} two-wheeler tracks in {index.sites.length} recording{index.sites.length > 1 ? 's' : ''}. {index.definition}</p>
     </>
   )
 }
