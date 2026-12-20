@@ -7,15 +7,9 @@ Deadline: 20 December 2026.
 
 ## Summary
 
-**37 PASS, 4 GAP, 4 BLOCKED** across 45 items in sections a to h and the deck slides.
+**41 PASS, 2 GAP, 2 BLOCKED** across 45 items in sections a to h and the deck slides.
 
-The top gaps and blockers, in the order they matter:
-
-1. Demo video not recorded (c4, BLOCKED).
-2. Dashboard not deployed, so the README has no hosted link (e2, e3, BLOCKED).
-3. Labeller B has not labelled the 50 events, so there is no kappa (h1, BLOCKED).
-4. Idea-form feasibility and cost are PLACEHOLDER, and the Hayward and Allen citations are unverified (a5, a8).
-5. Placeholders in the idea form's feasibility section (a8, f4). The deck and README team fixes from 20 Dec are done.
+What is still open: the demo video is not recorded (c4), the human labels and kappa are missing (h1), and the repository still carries a few PLACEHOLDER strings (README video link, f4).
 
 ## a. Idea form (`docs/IDEA_SUBMISSION.md`)
 
@@ -27,10 +21,10 @@ The file follows the official form's fields, so each answer can be pasted. The p
 | a2 | Problem in 2-3 sentences | PASS | "Problem definition" is 3 sentences (trimmed on 20 Dec). |
 | a3 | Road users and place | PASS | "Road users and place": two-wheeler riders; midblock sites in Delhi and Noida. |
 | a4 | Proposed solution | PASS | "Proposed solution". |
-| a5 | Novelty | GAP | Claims only the open, reproducible two-wheeler-aware pipeline, and cites SSAM (FHWA-HRT-08-051, FHWA-RD-03-050). The Hayward (TTC) and Allen (PET) citations are still PLACEHOLDER (line 75). |
+| a5 | Novelty | PASS | Claims only the open, reproducible two-wheeler-aware pipeline; cites SSAM, Hayward (1972) and Allen, Shin and Cooper (1978). Bibliographic details of the last two were checked against TRID records on 20 Dec. |
 | a6 | Safety impact and how it is measured | PASS | "Road safety impact": conflict rate per 1,000 two-wheelers before and after, crash comparison later; states no crash-reduction claim. |
 | a7 | Evidence | PASS | "Evidence": six-site results, ranking stability, width sweep, counterfactual, labelling. All numbers trace to `results/` (see g). |
-| a8 | Feasibility and rough cost | GAP | No agency named (line 136); drone, camera and extraction costs are PLACEHOLDER (lines 143, 145). Pilot sites (line 152) and timeline/budget (line 159) are PLACEHOLDER. These need facts only the team has. |
+| a8 | Feasibility and rough cost | PASS | Rewritten 20 Dec: likely users "to be confirmed", pilot site "to be confirmed", three-phase plan, known costs listed, the rest "not estimated". |
 
 ## b. Proof of concept
 
@@ -92,8 +86,8 @@ The deck was re-rendered with PowerPoint on 20 Dec after the team change: 10 sli
 | # | Item | Status | Evidence |
 |---|---|---|---|
 | e1 | Builds from the repo | PASS | `dashboard/vercel.json` (`npm run build:release`, output `dist`); the build fetches `results-v2` and checks its SHA-256 (verified from GitHub). 20 tests, `tsc`, build and contrast pass. |
-| e2 | Deployed URL works | BLOCKED | No deployment exists. Needs the team's Vercel account (`docs/DASHBOARD.md`, "Deploy on Vercel"). |
-| e3 | Link in the README | BLOCKED | README line 254 is PLACEHOLDER until e2 is done. |
+| e2 | Deployed URL works | PASS | https://nearmiss-dashboard.vercel.app (public; reload on `/sites/DEL3` returns 200; every page loads real data with no console errors). |
+| e3 | Link in the README | PASS | README "Demo and pitch links". |
 
 ## f. Licences and credits
 
@@ -102,13 +96,14 @@ The deck was re-rendered with PowerPoint on 20 Dec after the team change: 10 sli
 | f1 | Dataset attribution | PASS | Ali, Rao, Bhaskar, Chatterjee, arXiv:2512.11898, CC BY 4.0: README, `docs/DATA.md`, the release `ATTRIBUTION.txt`, the dashboard footer. |
 | f2 | `THIRD_PARTY.md` complete | PASS | Data, Python packages with licences and pinned versions (`constraints.txt`), npm and deck tooling, video and API stack, methods credited, components rejected for licence reasons. Lists direct dependencies, not the whole npm tree. |
 | f3 | Project licence and owner | PASS | MIT; `LICENSE` names Nikhil Mamilla. |
-| f4 | Placeholders remaining | GAP | Listed below. |
+| f4 | Placeholders remaining | GAP | One left: the video link. Listed below. |
 
 Placeholders that remain in the submission-facing files:
 
-- `README.md`: hosted dashboard link and demo video link (Demo and pitch links section).
-- `docs/IDEA_SUBMISSION.md`: Hayward and Allen citations (75), partner agency (136), drone or camera cost (143), extraction cost (145), pilot locations (152), timeline and budget (159).
-- `docs/SUBMISSION_CHECKLIST.md` repeats the same items. `DECISIONS.md` and `TEAM_BRIEF.md` mention the word only in text about the rule.
+- `README.md`: the demo video link (Demo and pitch links section), until the video is uploaded.
+- `docs/SUBMISSION_CHECKLIST.md` repeats that item. `DECISIONS.md` and `TEAM_BRIEF.md` mention the word only in text about the rule.
+
+The idea form has none: unknown facts say "to be confirmed" or "not estimated".
 
 ## g. Honest claims
 

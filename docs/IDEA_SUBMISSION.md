@@ -1,99 +1,59 @@
-# Idea submission draft
+# Idea submission
 
-This draft follows the idea items on the official page (https://coers.iitm.ac.in/road-safety-hackathon-2027/):
-- Theme
-- Problem definition
-- Road users and place
-- Proposed solution
-- Novelty
-- Road safety impact
-- Evidence
-- Feasibility
+Fields follow the idea items on the official page (https://coers.iitm.ac.in/road-safety-hackathon-2027/). The page gives no word or character limits, so each answer below is kept short
+(character counts are shown). Check the live Unstop form before pasting. Nothing here is estimated: where a fact is unknown it says "not estimated" or "to be confirmed".
 
-Pilot path and limitations follow as their own fields. If the form has no box for them, fold them into Feasibility.
-
-The page gives no word limits. Check the live form on Unstop before pasting. Anything not yet verified is
-marked **PLACEHOLDER**.
+Live dashboard: https://nearmiss-dashboard.vercel.app. Repository: https://github.com/NikhilMamilla/Road-Safety-Hackathon.
 
 ---
 
-## Theme
+## Copy-paste version
 
-Theme 2: protecting two-wheeler riders and pedestrians.
+### Theme  (82 characters)
 
-## Problem definition
+Theme 2: Safer two-wheeler riders (protecting two-wheeler riders and pedestrians).
 
-Two-wheeler riders account for 46.2% of road deaths in India, the largest share of any road-user group
-(MoRTH, *Road Accidents in India 2024*). Crash records arrive too late and too sparsely to show *which
-spot* on a road is dangerous: a location needs years of crashes before it stands out. Engineers need a
-faster, repeatable way to rank where two-wheelers get into conflicts, before the crashes happen.
+### Problem definition  (401 characters)
 
-## Road users and place
+Two-wheeler riders are 46.2% of road deaths in India, the largest share of any road-user group (MoRTH, Road Accidents in India 2024). Crash records arrive too late and too sparsely to show which spot on a road is dangerous, because a location needs years of crashes before it stands out. Engineers need a faster, repeatable way to rank where two-wheelers get into conflicts, before the crashes happen.
 
-**Who.** Two-wheeler riders, in conflicts with cars, buses, trucks, autos and other two-wheelers.
-Pedestrians are not in the current data; see Limitations.
+### Road users and place  (289 characters)
 
-**Where.** Six urban arterial and intersection sites in Delhi and Noida, recorded from a drone. Each
-recording is 41–67 minutes of daytime traffic.
+Two-wheeler riders in conflict with cars, buses, trucks, autos and other two-wheelers. Tested on six urban midblock sites in Delhi/NCR, recorded from a drone (41-67 minutes each, daytime). There are very few pedestrians in this data, so the pedestrian half of the theme is not covered yet.
 
-**When.** A conflict is a moment when two road users come close to colliding:
-- time-to-collision under the threshold;
-- a short post-encroachment time;
-- a two-wheeler passing with little lateral clearance.
+### Proposed solution  (780 characters)
 
-## Proposed solution
+An open pipeline that turns vehicle trajectories (from drone or camera video) into a stability-tested, ranked list of two-wheeler conflict hotspots. It finds conflicts with standard surrogate measures (TTC, PET, DRAC) plus a lateral-clearance check for riders squeezing past, divides by exposure (conflict events per 1,000 two-wheelers), grids the road and ranks the cells. Every ranking is stress-tested (box size, thresholds, noise, resampling) before it is shown. A dashboard shows the top 3 hotspots per site with uncertainty, replayable events and a model-based 'what if speeds were capped' estimate. Live dashboard: https://nearmiss-dashboard.vercel.app  Code: https://github.com/NikhilMamilla/Road-Safety-Hackathon  Suggested measures are recommendations, not model-proven.
 
-An open pipeline from vehicle trajectories to a stability-tested, ranked list of two-wheeler conflict
-hotspots.
+### Novelty  (637 characters)
 
-1. **Input.** Trajectories (position, speed, class per frame), from a drone or a fixed camera after
-   video-to-trajectory extraction.
-2. **Detection.** The pipeline finds conflicts with standard surrogate safety measures (2-D TTC, PET,
-   DRAC). It adds a lateral-clearance check for two-wheelers squeezing past.
-3. **Exposure.** It divides by exposure, giving conflict events per 1,000 two-wheelers. This is a rate
-   for comparison, not a crash probability.
-4. **Hotspots.** It grids the road and ranks cells.
-5. **Testing.** Every ranking is tested before it is shown:
-   - against changed assumptions (box size, thresholds, position noise, two-wheeler width);
-   - against resampling of the recording (block bootstrap, split-half).
-6. **Output.** A versioned JSON contract feeds a dashboard. An engineer sees the top 3 hotspots per
-   site with uncertainty, example event plots, and a model-based "what if speeds were capped here"
-   estimate.
+We do not claim new safety metrics. TTC (Hayward, 1972), PET (Allen, Shin and Cooper, 1978) and DRAC are established, and FHWA's Surrogate Safety Assessment Model (Gettman and Head, 2003; Gettman, Pu, Sayed and Shelby, 2008) already extracts conflicts from trajectories. Our contribution is the open, reproducible combination: two-wheeler-aware detection on mixed Indian traffic, and the whole chain to ranked hotspots in which every ranking ships with its sensitivity and resampling results, so users can see which conclusions hold. One public repository: code, tests, a frozen JSON contract, and a sample that a fresh clone reproduces.
 
-Any intervention shown is a recommendation, not a model-proven result.
+### Road safety impact and how it is measured  (437 characters)
 
-## Novelty
+Target: road agencies use the ranked hotspots to choose where to inspect and fix first (speed management, markings, median openings, signal timing). Measured by the conflict rate per 1,000 two-wheelers at a treated hotspot, before and after, on the same pipeline and settings, counted only when the intervals separate; later by crash records against untreated control spots. We make no crash-reduction claim: no crash data is linked yet.
 
-We do **not** claim new safety metrics. TTC, PET and DRAC are established surrogate measures. FHWA's
-Surrogate Safety Assessment Model (SSAM) already extracts conflicts from vehicle trajectories:
-- Gettman & Head, *Surrogate Safety Measures from Traffic Simulation Models*, FHWA-RD-03-050, 2003;
-- Gettman, Pu, Sayed & Shelby, *Surrogate Safety Assessment Model and Validation: Final Report*,
-  FHWA-HRT-08-051, 2008.
+### Evidence  (641 characters)
 
-The measures themselves are older. TTC is usually credited to Hayward (1972) and PET to Allen et
-al. (1978): **PLACEHOLDER, both citations to be verified.**
+On six sites the hotspot ranking held in 59 of 60 assumption variants (Kendall tau 0.70-0.99), and every site's top 3 cells stayed in the top 10. Absolute counts moved 0.42x to 2.96x with box size, so counts are not the headline and only the top 3 hotspots are reported. DEL2 and DEL3 can be told apart from the other four sites, which are statistically tied. The score is conflict events per 1,000 two-wheelers, not a probability. Not yet validated against crashes; the 50-event manual check awaits a second, human labeller. A speed-cap counterfactual (model-based first-order estimate, not an observed effect) is in docs/COUNTERFACTUAL.md.
 
-Our contribution is the combination, made open and reproducible:
-- two-wheeler-aware conflict detection (a lateral-clearance check, class-specific footprints) on mixed
-  Indian traffic;
-- the whole chain from trajectories to *stability-tested* ranked hotspots. Every ranking ships with
-  its sensitivity and resampling results, so a user can see which conclusions hold and which do not;
-- one public repository: code, tests, a frozen JSON contract and a sample that a fresh clone reproduces.
+### Feasibility and rough cost  (870 characters)
 
-## Road safety impact
+Likely users: a city traffic-police road-safety cell or a state PWD / municipal roads unit, with a consultant or academic partner (to be confirmed; no agency has been approached). Pilot: validate on the six dataset sites, then one real site chosen with the agency, a busy midblock stretch with many two-wheelers (to be confirmed). Plan (proposed): Phase 1, set thresholds on the agency's own labelled sample. Phase 2, record and rank several sites and review them with engineers. Phase 3, re-record one treated site and compare conflict rates on the same pipeline. Known: the six-site data is open (CC BY 4.0); software is open source (MIT, no licence fees); conflict detection runs on a laptop (1.1 h of traffic in 72 s, 393 MB peak); video-to-trajectory work used a GPU laptop (RTX 3050 Ti). Not estimated: drone or camera hire, extraction cost per hour, total budget.
 
-**Target outcome.** Road agencies use the ranked hotspots to choose and check low-cost fixes (speed
-management, lane marking, median openings, signal timing) at the riskiest spots first.
+---
 
-**How we measure it.**
-- **Primary measure.** The serious+moderate conflict rate per 1,000 two-wheelers at a treated hotspot,
-  before vs after, on the same pipeline and settings. A rate counts only if its bootstrap interval
-  separates.
-- **Long-term check.** Crash records for the treated locations, compared with untreated control spots,
-  once enough years exist.
+## Supporting detail (not for the form)
 
-We make **no crash-reduction claim**. No crash data is linked yet, so the link from conflict rate to crash
-rate is an assumption this project does not test.
+### Pilot path
+
+1. Validate on the six dataset sites (done in this repository).
+2. With an agency (to be confirmed), pick one real site: a busy midblock stretch with many two-wheelers.
+3. Record about an hour at peak by drone or pole camera, extract trajectories, run the pipeline.
+4. Hand over the top 3 hotspots with uncertainty and event plots; the agency chooses a low-cost fix.
+5. After the fix, re-record and compare conflict rates on the same pipeline.
+
+Timeline and budget: three phases as above, with no dates or costs estimated.
 
 ## Evidence
 
@@ -128,34 +88,13 @@ rate is an assumption this project does not test.
   strongest cap at one, and are unstable at one (the sign changes). Counted over the whole zone they rise at the 60% and 40%
   caps at every site, because the model has no driver reaction. No crash reduction is claimed.
 
-## Feasibility
+## Citations
 
-**Who deploys it.** A city traffic police or municipal road department, a state PWD, or an NHAI
-project-implementation unit, with a road-safety consultant or an academic partner running the analysis.
-**PLACEHOLDER:** no agency has been approached yet.
-
-**Rough cost:**
-- **Data.**
-  - The six study sites use an open dataset (CC BY 4.0) at no cost.
-  - A new site needs one drone or fixed-camera recording of about an hour, plus video-to-trajectory
-    extraction.
-  - Drone hire or camera cost: **PLACEHOLDER**.
-  - Extraction can use a commercial service (the open dataset used Data from Sky) or the team's
-    open-source path: **PLACEHOLDER**, cost per hour not measured.
-- **Compute.** A laptop is enough. DEL5, 1.1 h of traffic, runs conflict detection in 72 s at 393 MB
-  peak memory. The full robustness suite takes longer but needs no GPU.
-- **Software.** Open source (MIT), with no licence fees.
-
-## Pilot path
-
-1. Pick 3–5 locations with a partner agency: **PLACEHOLDER**.
-2. Record each for about an hour at peak, by drone or pole camera.
-3. Extract the trajectories and run the pipeline.
-4. Hand over the top 3 hotspots per site, with uncertainty and event plots. The agency chooses a
-   low-cost fix.
-5. After the fix, re-record and compare conflict rates on the same pipeline.
-
-Timeline and budget: **PLACEHOLDER**.
+- Hayward, J. C. (1972). Near-miss determination through use of a scale of danger. *Highway Research Record* 384, 24-34 (TRID 115323). Bibliographic details checked against the TRID and SWOV records; the full text was not read.
+- Allen, B. L., Shin, B. T., Cooper, P. J. (1978). Analysis of traffic conflicts and collisions. *Transportation Research Record* 667, 67-74 (TRID 85806). Bibliographic details checked against the TRID record; the full text was not read.
+- Gettman, D., Head, L. (2003). *Surrogate Safety Measures from Traffic Simulation Models*. FHWA-RD-03-050.
+- Gettman, D., Pu, L., Sayed, T., Shelby, S. (2008). *Surrogate Safety Assessment Model and Validation: Final Report*. FHWA-HRT-08-051.
+- MoRTH, *Road Accidents in India 2024*.
 
 ## Limitations
 
@@ -165,7 +104,7 @@ Timeline and budget: **PLACEHOLDER**.
   tested for stability.
 - **Short, single recordings.** Each site is one daytime recording of 41–67 minutes. The exact top-10
   is unstable, and there are no night, weather or seasonal conditions.
-- **No pedestrians.** The dataset has none, so theme 2's pedestrian half is not covered yet.
+- **Very few pedestrians.** The sites have 0–80 pedestrian tracks, so theme 2's pedestrian half is not covered yet.
 - **Two of six sites separable.** Only DEL2 and DEL3 can be told apart from the rest.
 - **Precision unmeasured.** The manual labels are not finished. Recall cannot be measured from detected
   events at all.

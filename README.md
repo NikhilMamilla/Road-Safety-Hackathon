@@ -256,8 +256,8 @@ reaction, so the cell figures alone overstate any benefit. No crash-reduction cl
 
 - Pitch deck: [docs/pitch/deck.pptx](docs/pitch/deck.pptx) (numbers and sources: [docs/pitch/NUMBERS.md](docs/pitch/NUMBERS.md)).
 - Two-minute demo script and shot list: [docs/demo/](docs/demo/).
-- Dashboard: runs from this repository (see Setup and run). Hosted link: PLACEHOLDER.
-- Demo video: PLACEHOLDER (not recorded yet; script and shot list in [docs/demo/](docs/demo/)).
+- Dashboard (live, six-site results): https://nearmiss-dashboard.vercel.app. It also runs from this repository (see Setup and run).
+- Demo video: PLACEHOLDER (not recorded yet; recording script for the video in [docs/demo/HASA_SCRIPT.md](docs/demo/HASA_SCRIPT.md)).
 
 ## Team
 
