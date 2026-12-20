@@ -10,7 +10,7 @@ export function Interventions({ index }: { index: Index }) {
     <>
       <section>
         <h1>What to check on site</h1>
-        <p>Simple written rules turn measured patterns into candidate measures. <strong>Every item is a recommendation, not model-proven:</strong> no measure's effect has been estimated, and guideline references are still to be verified.</p>
+        <p className="lede">Simple written rules turn measured patterns into candidate measures. <strong>Every item is a recommendation, not model-proven:</strong> no measure's effect has been estimated, and guideline references are still to be verified.</p>
       </section>
       {!metas ? <Status error={error} /> : metas.map(({ name, meta }) => (
         <section key={name} className="grid g39">
@@ -18,7 +18,7 @@ export function Interventions({ index }: { index: Index }) {
           <div>
             {!meta.interventions.triggered.length && <Empty>No rule fired for this site.</Empty>}
             {meta.interventions.triggered.map((t) => (
-              <article key={t.id} style={{ borderTop: '1px solid var(--rule)', padding: '12px 0' }}>
+              <article key={t.id} className="item">
                 <h3>{t.measure}</h3>
                 <p>{t.rationale}</p>
                 <p className="tab small">Evidence: {t.evidence.map((e) => `${label(e.metric)} = ${dec(e.value, Number.isInteger(e.value) ? 0 : 3)} (rule: ${e.op} ${e.threshold})`).join('; ')}</p>
@@ -70,26 +70,30 @@ export function CounterfactualSite({ name, run: c }: { name: string; run: Run })
   const t = c.serious_moderate_tw
   const cell = c.top_hotspot
   return (
-    <article style={{ borderTop: '1px solid var(--rule)', paddingTop: 16, marginBottom: 32 }}>
-      <h2>{siteName(name)}{!c.scenarios && c.cap_kmh !== undefined && `: cap ${kmh(c.cap_kmh)} km/h`}</h2>
-      <p className="label accent-text">{c.label}</p>
-      {cell && <p className="small">Top hotspot cell: x {cell.x_min}–{cell.x_max} m, y {cell.y_min}–{cell.y_max} m.</p>}
-      {c.subset_check?.match === false && (
-        <p role="alert" className="notice">
-          Warning: the reduced run does not reproduce the full run in this cell ({c.subset_check.subset_in_cell} against {c.subset_check.full_run_in_cell} events). Treat these results with caution.
-        </p>
-      )}
-      {t && (
-        <p className="tab">
-          Serious + moderate two-wheeler events, tracks within 30 m of the zone: {t.observed_all} observed, {t.counterfactual_all} modelled. Inside the zone: {t.observed_in_zone} → {t.counterfactual_in_zone}.
-          {c.n_tracks_slowed !== undefined && ` Tracks slowed: ${c.n_tracks_slowed}.`}
-        </p>
-      )}
-      {c.scenarios && <Scenarios scenarios={c.scenarios} />}
-      {c.statement && <p>{c.statement}</p>}
-      {c.cap_definition && <p className="small">{c.cap_definition}</p>}
-      {c.assumptions && <p className="small">{c.assumptions}</p>}
-    </article>
+    <section className="grid g39 site-cf">
+      <div>
+        <h2><Link to={`/sites/${name}`}>{siteName(name)}</Link>{!c.scenarios && c.cap_kmh !== undefined && `: cap ${kmh(c.cap_kmh)} km/h`}</h2>
+        <p className="label accent-text">{c.label}</p>
+        {cell && <p className="small">Top hotspot cell: x {cell.x_min}–{cell.x_max} m, y {cell.y_min}–{cell.y_max} m.</p>}
+        {c.cap_definition && <p className="small">{c.cap_definition}</p>}
+        {c.assumptions && <p className="small">{c.assumptions}</p>}
+      </div>
+      <div className="stack">
+        {c.subset_check?.match === false && (
+          <p role="alert" className="notice">
+            Warning: the reduced run does not reproduce the full run in this cell ({c.subset_check.subset_in_cell} against {c.subset_check.full_run_in_cell} events). Treat these results with caution.
+          </p>
+        )}
+        {t && (
+          <p className="tab">
+            Serious + moderate two-wheeler events, tracks within 30 m of the zone: {t.observed_all} observed, {t.counterfactual_all} modelled. Inside the zone: {t.observed_in_zone} → {t.counterfactual_in_zone}.
+            {c.n_tracks_slowed !== undefined && ` Tracks slowed: ${c.n_tracks_slowed}.`}
+          </p>
+        )}
+        {c.scenarios && <Scenarios scenarios={c.scenarios} />}
+        {c.statement && <p className="small">{c.statement}</p>}
+      </div>
+    </section>
   )
 }
 
@@ -100,18 +104,19 @@ export function Counterfactual({ index }: { index: Index }) {
     <>
       <section>
         <h1>What if speeds were capped in one zone?</h1>
+        <p className="lede">For each site, the model caps speeds in the top hotspot cell and re-counts the conflict events.</p>
         <p className="notice"><strong>Model-based first-order estimate, not an observed effect.</strong> Paths stay the same, only speeds above the cap are reduced, and nobody else reacts.</p>
       </section>
-      <section>
-        {!runs ? <Status error={error} /> : !runs.length ? (
+      {!runs ? <section><Status error={error} /></section> : !runs.length ? (
+        <section>
           <>
             <Empty>No counterfactual run is included in this dataset, so there is no number to show.</Empty>
             <p>The engine can produce one from the raw trajectories:</p>
             <pre className="scroll" tabIndex={0}><code>python -m nearmiss.pipeline --site DEL5 --with-counterfactual</code></pre>
             <p className="small">It writes <code>results/DEL5/counterfactual.json</code>, which this page shows after a data rebuild.</p>
           </>
-        ) : runs.map(({ name, meta }) => <CounterfactualSite key={name} name={name} run={meta.counterfactual!} />)}
-      </section>
+        </section>
+      ) : runs.map(({ name, meta }) => <CounterfactualSite key={name} name={name} run={meta.counterfactual!} />)}
     </>
   )
 }

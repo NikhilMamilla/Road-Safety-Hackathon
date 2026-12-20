@@ -178,3 +178,10 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
 @media (min-width: 700px) { .facts > div { grid-template-columns: 2fr 5fr; } }
 .facts dt { font: 500 11px/1.8 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); }
 .facts dd { margin: 0; font-size: 14px; }
+
+.item { border-top: 1px solid var(--rule); padding: var(--s5) 0; }
+.item:first-child { border-top: 1px solid var(--rule-strong); }
+.item h3 { margin-bottom: var(--s3); }
+.site-cf table { font-size: 14px; }
+.site-cf caption { padding-bottom: var(--s3); }
+.site-cf th[scope='row'] { font-weight: 500; white-space: nowrap; }
