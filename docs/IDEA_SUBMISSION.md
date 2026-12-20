@@ -26,8 +26,7 @@ Theme 2: protecting two-wheeler riders and pedestrians.
 Two-wheeler riders account for 46.2% of road deaths in India, the largest share of any road-user group
 (MoRTH, *Road Accidents in India 2024*). Crash records arrive too late and too sparsely to show *which
 spot* on a road is dangerous: a location needs years of crashes before it stands out. Engineers need a
-faster, repeatable way to find where two-wheelers get into conflicts and to rank those spots, before the
-crashes happen.
+faster, repeatable way to rank where two-wheelers get into conflicts, before the crashes happen.
 
 ## Road users and place
 

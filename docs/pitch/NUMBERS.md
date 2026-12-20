@@ -1,6 +1,6 @@
 # Numbers on the slides
 
-Written by `build_deck.py` on 2026-12-14. Results generated 2026-12-12.
+Written by `build_deck.py` on 2026-12-20. Results generated 2026-12-12.
 
 | Number | Value | Source file → path | Date |
 |---|---|---|---|

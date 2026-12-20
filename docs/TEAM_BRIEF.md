@@ -35,7 +35,7 @@ Robustness: hotspot rankings are stable (Kendall tau 0.70-0.99 in 59 of 60 site 
 - Never fabricate numbers, accuracy, references, or user quotes. Any placeholder is marked PLACEHOLDER in the UI/deck and listed in your report.
 
 ## 6. THE TEAM AND WORKING RULES (every Claude Code session follows these)
-Team: Nikhil (lead, engine, integration, merges to main), Sathwik (API and video-to-trajectory), Mukundh (dashboard, video script, pitch deck).
+Team: Nikhil (lead, engine, integration, merges to main), Sathwik (API and video-to-trajectory), Mukundh (dashboard, video script, pitch deck), Hasa (records the demo video, submits).
 - You act as the human developer you work for, in their voice. At the very start ask your human ONCE for their full name and GitHub email and run `git config user.name` / `user.email` for THIS repo only. Never mention Claude, AI, assistants or tools in commit messages, PR text, README, code comments or docs. NEVER add "Co-Authored-By", "Generated with" or session links. Commit messages are conventional commits in the developer's own voice.
 - Clone https://github.com/NikhilMamilla/Road-Safety-Hackathon first and read the docs listed above before writing code. Verify the repo state yourself (git log, tests, run the sample pipeline) and report anything that does not match this brief.
 - Work ONLY on your own branch (given in your task) and push only to that branch. NEVER push to main, never force-push, never rewrite shared history, never delete branches. Nikhil merges.

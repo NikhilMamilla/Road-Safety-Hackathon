@@ -69,7 +69,7 @@ git clone https://github.com/NikhilMamilla/Road-Safety-Hackathon.git
 cd Road-Safety-Hackathon
 pip install -c constraints.txt -e ".[dev,io,plots]"  # Python 3.11+; a venv is recommended
 python -m nearmiss.pipeline --sample --out results/sample   # committed 120 s NDA_1 excerpt -> JSON
-pytest -q                                              # about 2 minutes; raw-data tests skip
+pytest -q                                              # about 3-4 minutes; raw-data tests skip
 ```
 
 The `--sample` run takes a few seconds and writes the full JSON contract to `results/sample/`. The same
@@ -213,6 +213,11 @@ These come from `python -m nearmiss.pipeline --all --with-robustness` and are ta
 | NDA_1 | 41 | 3,886 (3,414–4,428) | 938 (811–1,077) | 3–6 tied | 10 of 10 | 0.73 |
 | DEL5 | 67 | 2,576 (2,189–2,970) | 897 (785–1,012) | 3–6 tied | 10 of 10 | 0.74 |
 
+How to read this table: the score is conflict events per 1,000 two-wheelers, a screening index for comparing sites under the
+same assumptions. It is not a probability and not a crash rate. Counts depend on the vehicle box size (serious events move
+0.42x to 2.96x across the variants we tried), so no single count is exact. What is stable is the top three hotspots per
+site and the separation of DEL2 and DEL3 from the rest.
+
 - **What holds:**
   - DEL2 and DEL3 are separable from the rest and from each other.
   - DEL4, NDA_2, NDA_1 and DEL5 form one chain of overlapping CIs. Treat them as tied.
@@ -252,10 +257,13 @@ reaction, so the cell figures alone overstate any benefit. No crash-reduction cl
 - Pitch deck: [docs/pitch/deck.pptx](docs/pitch/deck.pptx) (numbers and sources: [docs/pitch/NUMBERS.md](docs/pitch/NUMBERS.md)).
 - Two-minute demo script and shot list: [docs/demo/](docs/demo/).
 - Dashboard: runs from this repository (see Setup and run). Hosted link: PLACEHOLDER.
-- Demo video: PLACEHOLDER (not recorded yet).
+- Demo video: PLACEHOLDER (not recorded yet; script and shot list in [docs/demo/](docs/demo/)).
 
 ## Team
 
-- **Nikhil Mamilla**: owner and team lead; engine and integration.
-- **Sathwik** (full name: PLACEHOLDER): API and video-to-trajectory.
-- **Mukundh** (full name: PLACEHOLDER): dashboard, demo video and pitch deck.
+Team Abhyudaya (Unstop team of four).
+
+- **Nikhil Mamilla** (team lead, owner): engine, integration and repository.
+- **Sesha Sai Sathwik Poduri**: API and video-to-trajectory.
+- **Mukundh Dubasi**: dashboard, pitch deck and demo script.
+- **Yagna Sri Hasa Telu**: records the demo video and handles the submission.

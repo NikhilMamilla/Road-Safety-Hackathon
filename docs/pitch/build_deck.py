@@ -182,10 +182,11 @@ def build() -> None:
     line(s, 7.2, 3.9, 7.2, 5.5, DARKRULE)
     text(s, 7.6, 3.9, 5.1, 1.5, "We rank where two-wheeler conflicts concentrate, before a crash is recorded, and show how far that ranking can be trusted.", 17, BODY, IVORY)
     line(s, L, 6.0, L + W, 6.0, DARKRULE)
-    for i, (name, role) in enumerate([("Nikhil Mamilla", "Owner, team lead, engine"), ("Sathwik", "API, video-to-trajectory"), ("Mukundh", "Dashboard, video, deck")]):
-        x = L + i * 4.1
-        text(s, x, 6.2, 3.8, 0.3, name, 14, BOLD, IVORY)
-        text(s, x, 6.55, 3.8, 0.3, role, 12, BODY, ONDARK)
+    for i, (name, role) in enumerate([("Nikhil Mamilla", "Owner, team lead, engine"), ("Sesha Sai Sathwik Poduri", "API, video-to-trajectory"),
+                                      ("Mukundh Dubasi", "Dashboard, deck, demo script"), ("Yagna Sri Hasa Telu", "Demo video, submission")]):
+        x = L + i * 3.1
+        text(s, x, 6.2, 3.0, 0.3, name, 13, BOLD, IVORY)
+        text(s, x, 6.55, 3.0, 0.3, role, 12, BODY, ONDARK)
     s.notes_slide.notes_text_frame.text = "One line: rank places where two-wheeler conflicts concentrate, and show how far the ranking can be trusted. No crash-reduction claim."
 
     # 2 problem: split screen, oversized statistic and ruled data table
@@ -364,37 +365,26 @@ def build() -> None:
     text(s, L, 6.15, 11.5, 0.4, "Intended users (proposed): road agencies and traffic-police safety cells. No cost estimate yet.", 12)
 
     # 10 closing: case letters and a charcoal band
-    s = page(prs, 10, "Team and roadmap", "Three people, one next step each", "docs/TEAM_BRIEF.md",
-             "Close on the line in the band.")
-    people = [("A", "Nikhil Mamilla", "Owner, team lead, engine", "Next: hand-label events to measure precision."), ("B", "Sathwik", "API, video-to-trajectory", "Next: test extraction from drone video."),
-              ("C", "Mukundh", "Dashboard, video, deck", "Next: pilot view for a road agency.")]
+    refs = ["MoRTH, Road Accidents in India 2024.",
+            "Ali, Rao, Bhaskar, Chatterjee. Microscopic Vehicle Trajectories from Heterogeneous and Area-Based Traffic. Zenodo, CC BY 4.0. Paper: arXiv:2512.11898.",
+            "Zenodo records 17745348 (DEL2), 17845856 (DEL3), 17948345 (DEL4), 19699751 (DEL5), 19699810 (NDA_1, NDA_2). Sample drone videos: Zenodo record 20276268, CC BY 4.0.",
+            "Project code: MIT licence. Libraries: docs/THIRD_PARTY.md. Method, validation and limitations: docs/METHODS.md, VALIDATION.md, LIMITATIONS.md."]
+    s = page(prs, 10, "Team and roadmap", "Four people, one next step each", "docs/TEAM_BRIEF.md",
+             "Close on the line in the band. Sources: " + " ".join(refs))
+    people = [("A", "Nikhil Mamilla", "Owner, team lead, engine", "Next: hand-label events to measure precision."),
+              ("B", "Sesha Sai Sathwik Poduri", "API, video-to-trajectory", "Next: test extraction from drone video."),
+              ("C", "Mukundh Dubasi", "Dashboard, deck, demo script", "Next: pilot view for a road agency."),
+              ("D", "Yagna Sri Hasa Telu", "Demo video, submission", "Next: record the 2-minute demo.")]
     for i, (letter, name, role, nxt) in enumerate(people):
-        x = L + i * 4.15
+        x = L + i * 3.1
         text(s, x, 1.85, 1.5, 1.25, letter, 72, BOLD, CHARCOAL)
-        text(s, x, 3.15, 3.5, 0.35, name, 17, BOLD)
-        text(s, x, 3.55, 3.5, 0.3, role, 13)
-        text(s, x, 3.95, 3.5, 0.5, nxt, 12, BODY, GREY)
+        text(s, x, 3.15, 2.9, 0.35, name, 15, BOLD)
+        text(s, x, 3.55, 2.9, 0.3, role, 12)
+        text(s, x, 3.95, 2.8, 0.5, nxt, 12, BODY, GREY)
         if i:
-            line(s, x - 0.3, 1.95, x - 0.3, 4.4)
+            line(s, x - 0.2, 1.95, x - 0.2, 4.4)
     rect(s, L, 4.9, W, 1.6, fill=CHARCOAL)
     text(s, L + 0.4, 5.3, W - 0.8, 0.8, [[("Rank the places, test the ranking, then go and ", IVORY), ("look.", ORANGE)]], 30, BOLD, IVORY, anchor=MSO_ANCHOR.MIDDLE)
-
-    # hidden references
-    s = page(prs, 11, "References", "Sources and licences", "as listed",
-             "Hidden slide.")
-    refs = ["MoRTH, Road Accidents in India 2024.",
-            "Ali, Rao, Bhaskar, Chatterjee. Microscopic Vehicle Trajectories from Heterogeneous and Area-Based Traffic. Zenodo, CC BY 4.0.",
-            "Associated paper: arXiv:2512.11898.",
-            "Zenodo records 17745348 (DEL2), 17845856 (DEL3), 17948345 (DEL4), 19699751 (DEL5), 19699810 (NDA_1, NDA_2).",
-            "Sample drone videos: Zenodo record 20276268, CC BY 4.0.",
-            "Project code: MIT licence. Fonts and libraries: docs/THIRD_PARTY.md.",
-            "Method, validation and limitations: docs/METHODS.md, VALIDATION.md, LIMITATIONS.md."]
-    for i, r in enumerate(refs):
-        y = 1.9 + i * 0.66
-        text(s, L, y + 0.12, 0.6, 0.3, f"{i + 1:02d}", 12, MONO, ORANGE if i == 0 else CHARCOAL)
-        text(s, L + 0.8, y + 0.12, W - 0.8, 0.4, r, 13)
-        line(s, L, y + 0.58, L + W, y + 0.58)
-    s._element.set("show", "0")
 
     prs.save(HERE / "deck.pptx")
     generated = load("manifest.json")["generated_at"][:10]
