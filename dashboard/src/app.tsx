@@ -35,7 +35,7 @@ export default function App() {
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <div className="wrap">
-          <Link to="/" className="mono">nearmiss / two-wheeler safety</Link>
+          <Link to="/" className="mono brand">nearmiss / two-wheeler safety</Link>
           {index && <span className="mono badge">{index.kind}</span>}
           <nav aria-label="Main" className="mono">{NAV.map(([to, name]) => <NavLink key={to} to={to} end={to === '/'}>{name}</NavLink>)}</nav>
           <ThemeToggle />

@@ -99,7 +99,7 @@ function SiteDetail({ index, site }: { index: Index; site: Site }) {
         {site.sensitivity.status === 'computed' ? <p className="small">Robustness: {site.sensitivity.verdict}.</p> : <p className="notice">Robustness not run for this dataset: do not treat these rankings as settled.</p>}
       </section>
 
-      {!m ? <div style={{ minHeight: '100vh' }}><Status error={meta.error} /></div> : (
+      {!m ? <Status error={meta.error} /> : (
         <>
           <section>
             <Fig label="FIG. 03 / Where conflicts concentrate">
